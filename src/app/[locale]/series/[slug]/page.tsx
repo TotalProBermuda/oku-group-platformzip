@@ -47,6 +47,11 @@ export default async function SeriesDetailPage({ params }: Props) {
   }
 
   const content = getSeriesContent(series.slug, safeLocale);
+  const now = Date.now();
+  const visibleSessions = (series.sessions || []).filter((session: any) => {
+    const endTime = Date.parse(session.endsAt || session.startsAt || "");
+    return !Number.isFinite(endTime) || endTime > now;
+  }).sort((a: any, b: any) => Date.parse(a.startsAt) - Date.parse(b.startsAt));
   const title = content?.title ?? series.title;
   const description = content?.description ?? series.description;
 
@@ -126,21 +131,22 @@ export default async function SeriesDetailPage({ params }: Props) {
           <section id="sessions">
             <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 24 }}>
               <h2 className="section-title" style={{ margin: 0 }}>{c.sessionsHeading}</h2>
-              {series.sessions?.length > 0 && (
-                <span className="badge badge-neutral">{series.sessions.length} {c.scheduled}</span>
+              {visibleSessions.length > 0 && (
+                <span className="badge badge-neutral">{visibleSessions.length} {c.scheduled}</span>
               )}
             </div>
-            {(!series.sessions || series.sessions.length === 0) ? (
+            {(visibleSessions.length === 0) ? (
               <div className="empty-state">
                 <div className="empty-state-icon">📅</div>
                 <div className="empty-state-title">{c.noSessionsYet}</div>
               </div>
             ) : (
               <div className="card-grid">
-                {series.sessions.map((sess: any, idx: number) => {
+                {visibleSessions.map((sess: any, idx: number) => {
                   const remaining = sess.capacity - sess.soldCount;
                   const pctFull = Math.round((sess.soldCount / sess.capacity) * 100);
                   const sessionTitle = getSessionTitle(sess.title || `${c.sessionLabel} ${idx + 1}`, safeLocale);
+                  const thumbnailUrl = safeLocale === "es" ? (sess.flyerImageUrlEs || sess.flyerImageUrlEn || sess.flyerImageUrl) : safeLocale === "pt" ? (sess.flyerImageUrlPt || sess.flyerImageUrlEn || sess.flyerImageUrl) : (sess.flyerImageUrlEn || sess.flyerImageUrl);
                   return (
                     <div key={sess.id} className="card" style={{ position: "relative" }}>
                       <div style={{
@@ -149,6 +155,7 @@ export default async function SeriesDetailPage({ params }: Props) {
                       }}>
                         <div style={{ height: "100%", width: `${pctFull}%`, background: remaining === 0 ? "var(--color-danger)" : "var(--color-success)", transition: "width 0.3s" }} />
                       </div>
+                      {thumbnailUrl && <img src={thumbnailUrl} alt={sessionTitle + " event artwork"} loading="lazy" style={{ display: "block", width: "100%", height: 220, objectFit: "contain", background: "rgba(0,0,0,0.04)", borderRadius: "var(--radius-md)", marginBottom: 16 }} />}
                       <div style={{ fontFamily: "var(--font-heading)", fontSize: 18, fontWeight: 600, marginBottom: 12, paddingTop: 4 }}>
                         {sessionTitle}
                       </div>
