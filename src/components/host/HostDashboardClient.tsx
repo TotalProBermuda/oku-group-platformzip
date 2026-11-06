@@ -9,6 +9,7 @@ const QRScanner = lazy(() => import("./QRScanner"));
 import BindInvuOrderControl, { type AttributionSessionForBind } from "./BindInvuOrderControl";
 import ScanResultModal from "./ScanResultModal";
 import ReservationReviewPanel from "./ReservationReviewPanel";
+import HostTicketMonitorPanel from "./HostTicketMonitorPanel";
 
 // ─── Types ─────────────────────────────────────────────────────────────────
 
@@ -1440,6 +1441,8 @@ export default function HostDashboardClient() {
             );
           })}
         </div>
+
+        <HostTicketMonitorPanel />
 
         {/* Tab nav — Queue · Chat · Referral in one row */}
         <div style={{ display: "flex", gap: 4, marginBottom: 20, background: "rgba(255,255,255,0.04)", borderRadius: 12, padding: 4 }}>
