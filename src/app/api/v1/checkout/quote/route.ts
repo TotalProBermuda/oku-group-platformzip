@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { resolveTicketSalesWindow } from "@/server/commerce/ticketSalesWindow";
 import { sessionProductEnabled } from "@/server/commerce/sessionProducts";
 import { prisma } from "@/lib/prisma";
 import { getOptionalSession } from "@/server/auth/session";
@@ -54,7 +55,8 @@ export async function POST(req: NextRequest) {
       if (!tt) return NextResponse.json({ error: `Ticket type ${item.ticketTypeId} not found` }, { status: 400 });
       if (tt.ticketStatus !== "ACTIVE") return NextResponse.json({ error: "This ticket is not available." }, { status: 409 });
       if (!sessionProductEnabled(sess, series, tt.id)) return NextResponse.json({ error: "This ticket is not available for this session." }, { status: 409 });
-      if ((tt.saleStartsAt && now < tt.saleStartsAt) || (tt.saleEndsAt && now > tt.saleEndsAt)) {
+      const saleWindow = resolveTicketSalesWindow(tt, sess);
+      if ((saleWindow.startsAt && now < saleWindow.startsAt) || (saleWindow.endsAt && now > saleWindow.endsAt)) {
         return NextResponse.json({ error: "This ticket is not currently on sale." }, { status: 409 });
       }
       if (!Number.isInteger(item.qty) || item.qty < tt.minPerOrder || item.qty > tt.maxPerOrder) {
@@ -92,11 +94,11 @@ export async function POST(req: NextRequest) {
         }, { status: 403 });
       }
 
-      if (tt.saleStartsAt && new Date() < tt.saleStartsAt && !userMembership?.benefitsJson?.earlyAccess) {
+      if (saleWindow.startsAt && new Date() < saleWindow.startsAt && !userMembership?.benefitsJson?.earlyAccess) {
         return NextResponse.json({
           error: "NOT_YET_ON_SALE",
           message: `This ticket is not yet on sale. Members get early access.`,
-          gating: { reason: "early_access", saleStartsAt: tt.saleStartsAt, upgradeUrl: "/membership" },
+          gating: { reason: "early_access", saleStartsAt: saleWindow.startsAt, upgradeUrl: "/membership" },
         }, { status: 400 });
       }
 

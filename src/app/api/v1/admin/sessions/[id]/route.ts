@@ -45,6 +45,33 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
       return NextResponse.json({ ok: false, error: "Existing ticket rights require owner review before disabling gift bags." }, { status: 409 });
 
     const update: Prisma.SessionUpdateInput = {};
+    const hasTicketSalesWindow = ["ticketSalesMode", "ticketSalesStartAt", "ticketSalesEndAt"].some((key) => Object.prototype.hasOwnProperty.call(body, key));
+    if (hasTicketSalesWindow) {
+      const mode = body.ticketSalesMode;
+      if (mode !== "INHERIT" && mode !== "OVERRIDE") {
+        return NextResponse.json({ ok: false, error: "Choose inherited or event-specific ticket sales." }, { status: 400 });
+      }
+      const parseDate = (value: unknown, field: string): Date | null | undefined => {
+        if (value === undefined) return undefined;
+        if (value === null || value === "") return null;
+        if (typeof value !== "string") throw new Error("Invalid " + field + ".");
+        const date = new Date(value);
+        if (Number.isNaN(date.getTime())) throw new Error("Invalid " + field + ".");
+        return date;
+      };
+      try {
+        const startsAt = parseDate(body.ticketSalesStartAt, "ticket sales start");
+        const endsAt = parseDate(body.ticketSalesEndAt, "ticket sales end");
+        if (startsAt && endsAt && endsAt <= startsAt) {
+          return NextResponse.json({ ok: false, error: "Ticket sales must end after they start." }, { status: 400 });
+        }
+        update.ticketSalesMode = mode;
+        update.ticketSalesStartAt = startsAt;
+        update.ticketSalesEndAt = endsAt;
+      } catch (error) {
+        return NextResponse.json({ ok: false, error: error instanceof Error ? error.message : "Invalid ticket sales window." }, { status: 400 });
+      }
+    }
     let ticketPriceOverrides: Array<{ ticketTypeId: string; priceCents: number }> | null = null;
     if ("ticketPrices" in body) {
       const parsedPrices = sessionTicketPriceInputSchema.safeParse(body.ticketPrices);
