@@ -55,6 +55,7 @@ describe("programme release preflight", () => {
     const preview = await previewWdwRelease("W02");
     expect(preview.sessionId).toBe("cmvaxlw5o000221rdoe2uixur");
     expect(preview.after.startsAt).toBe("2027-01-06T23:00:00Z");
+    expect(preview.after.salesThroughEventEnd).toBe(true);
     expect(preview.after.wines.map(wine => wine.name)).toEqual(["Cuvée Prestige 2021", "Château Maltus", "G de Château Guiraud — Bordeaux Blanc", "Gosset Grande Réserve Brut Champagne"]);
     expect(mock.write).not.toHaveBeenCalled();
   });

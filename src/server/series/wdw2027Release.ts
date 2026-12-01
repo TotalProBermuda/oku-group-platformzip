@@ -19,7 +19,7 @@ function programme(week: string) {
 }
 function inputFor(week: string): ManagementInput {
   const event = programme(week);
-  const patch: ManagementInput["patch"] = {};
+  const patch: ManagementInput["patch"] = { allowLateSales: { mode: "override", value: true } };
   for (const [index, locale] of WDW_LOCALES.entries()) {
     patch[`content.title.${locale}`] = { mode: "override", value: event.titles[index] };
     patch[`content.subtitle.${locale}`] = { mode: "override", value: event.summaries[index] };
@@ -63,7 +63,7 @@ export async function previewWdwRelease(week: string) {
     const plan = buildManagementPlan(state, inputFor(week));
     if (plan.blocked.length) fail(plan.blocked.join(" "));
     return { week, digest, sessionId: event.id, before: { startsAt: current.startsAt, endsAt: current.endsAt, title: current.title },
-      after: { startsAt: `${event.date}T23:00:00Z`, durationHours: 3, price: "$45", title: event.titles[0], wines },
+      after: { startsAt: `${event.date}T23:00:00Z`, durationHours: 3, price: "$45", salesThroughEventEnd: true, title: event.titles[0], wines },
       warnings: plan.warnings, publicPath: `/en/experiences/wine-down-wednesday/sessions/${event.id}` };
   }, { isolationLevel: Prisma.TransactionIsolationLevel.RepeatableRead, timeout: 20000 });
 }
