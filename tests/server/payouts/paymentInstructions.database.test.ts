@@ -3,6 +3,7 @@ import { randomBytes } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { prepareAllocationPayment, paymentAction, listPayments } from "@/server/payouts/paymentInstructions";
 import { upsertOwnProfile } from "@/server/beneficiaries/beneficiaryService";
+import { payoutRoster } from "@/server/beneficiaries/payoutRoster";
 
 // Never seed or mutate a remote/production database. CI provisions this DB.
 const safe = process.env.CI === "true" && /^postgres(?:ql)?:\/\/[^/]*@(127\.0\.0\.1|localhost):\d+\/oku_payout_ci(?:\?|$)/.test(process.env.DATABASE_URL ?? "");
@@ -12,7 +13,7 @@ describe.skipIf(!safe)("real PostgreSQL payout lifecycle", () => {
   const previousKey = process.env.APP_ENCRYPTION_KEY;
   beforeAll(async () => {
     process.env.APP_ENCRYPTION_KEY = randomBytes(32).toString("base64");
-    const user = await prisma.user.create({ data: { email: `${prefix}@oku.demo`, name: "CI payout recipient" }, select: { id: true } }); userId = user.id;
+    const user = await prisma.user.create({ data: { email: `${prefix}@example.test`, name: "CI payout recipient" }, select: { id: true } }); userId = user.id;
     const venue = await prisma.venue.create({ data: { name: "CI payout venue", slug: prefix }, select: { id: true } }); venueId = venue.id;
     const table = await prisma.tableSession.create({ data: { venueId }, select: { id: true } }); tableId = table.id;
     const actor = await prisma.referralActor.create({ data: { userId, actorType: "TOUR_GUIDE", displayName: "CI payout recipient" }, select: { id: true } });
@@ -30,6 +31,7 @@ describe.skipIf(!safe)("real PostgreSQL payout lifecycle", () => {
     if (previousKey === undefined) delete process.env.APP_ENCRYPTION_KEY; else process.env.APP_ENCRYPTION_KEY = previousKey;
   });
   it("blocks incomplete bank readiness; settles exact approved earnings with two reviewers and immutable evidence", async () => {
+    expect((await payoutRoster()).find(r => r.userId === userId)?.status).toBe("MISSING_INFO");
     await expect(prepareAllocationPayment(allocationId, userId)).rejects.toThrow(/verify/);
     await prisma.beneficiaryProfile.update({ where: { userId }, data: { bankReadinessStatus: "BANK_READY", proofOfAddressStatus: "NOT_REQUIRED", identificationStatus: "NOT_REQUIRED", taxOrRucStatus: "NOT_REQUIRED" } });
     instructionId = await prepareAllocationPayment(allocationId, userId);
