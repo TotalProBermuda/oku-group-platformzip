@@ -11,6 +11,7 @@ import PayoutSetupBanner from "@/components/account/PayoutSetupBanner";
 import type { Locale } from "@/types/i18n";
 import { hasReferrerDashboardRole } from "@/lib/referrerDashboardRoles";
 import { hasLinkedReferrerIdentity } from "@/server/referrals/referrerDashboardAccess";
+export const metadata = { manifest: "/payout.webmanifest" };
 
 export default async function ReferrerLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession(authOptions);

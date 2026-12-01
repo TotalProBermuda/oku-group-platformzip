@@ -8,6 +8,7 @@ import Link from "next/link";
 import PushNotificationSetup from "@/components/account/PushNotificationSetup";
 
 export const dynamic = "force-dynamic";
+export const metadata = { manifest: "/payout.webmanifest" };
 
 export default async function MyBeneficiaryPage() {
   const auth = await getOptionalSession();
