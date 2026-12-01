@@ -20,6 +20,14 @@ describe("device push boundary", () => {
     expect(() => requireSameOrigin(new Request("https://www.okuhospitalitygroup.com/api/v1/me/push", { headers: { origin: "https://evil.test" } }))).toThrow();
     expect(() => requireSameOrigin(new Request("https://www.okuhospitalitygroup.com/api/v1/me/push", { headers: { origin: "https://www.okuhospitalitygroup.com" } }))).not.toThrow();
   });
+  it("accepts the configured public origin behind Replit without trusting forwarded hosts", () => {
+    const previous = process.env.APP_BASE_URL;
+    process.env.APP_BASE_URL = "https://www.okuhospitalitygroup.com";
+    try {
+      expect(() => requireSameOrigin(new Request("http://0.0.0.0:5000/api/v1/me/push", { headers: { origin: "https://www.okuhospitalitygroup.com" } }))).not.toThrow();
+      expect(() => requireSameOrigin(new Request("http://0.0.0.0:5000/api/v1/me/push", { headers: { origin: "https://evil.test", "x-forwarded-host": "evil.test" } }))).toThrow();
+    } finally { if (previous === undefined) delete process.env.APP_BASE_URL; else process.env.APP_BASE_URL = previous; }
+  });
   it("sends a fixed secure link with no account/earnings details and bounded timeout", async () => {
     expect(await sendPayoutPush("user", "notification")).toBe(1);
     expect(JSON.parse(send.mock.calls[0][1])).toMatchObject({ url: "/my/beneficiary", notificationId: "notification" });

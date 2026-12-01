@@ -20,7 +20,11 @@ export const PushInput = z.object({
 export const endpointHash = (endpoint: string) => createHash("sha256").update(endpoint).digest("hex");
 
 export function requireSameOrigin(req: Request) {
-  if (req.headers.get("origin") !== new URL(req.url).origin) throw new Error("Same-origin request required");
+  // Self-hosted Next.js may construct req.url from its internal bind address.
+  // Compare against the configured public origin, never a forwarded Host value.
+  const configured = process.env.APP_BASE_URL || process.env.NEXTAUTH_URL;
+  const expected = new URL(configured || req.url).origin;
+  if (req.headers.get("origin") !== expected) throw new Error("Same-origin request required");
 }
 
 export async function pushConfiguration() {
