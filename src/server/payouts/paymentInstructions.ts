@@ -139,7 +139,7 @@ export async function paymentAction(id: string, actorId: string, action: "reprep
     if (action === "approve" || action === "submit" || action === "reveal") {
       const b = await tx.beneficiaryProfile.findUnique({ where: { userId: p.beneficiaryUserId } });
       if (!b || !evaluatePayoutReadiness(b).ready || b.updatedAt.getTime() !== p.beneficiaryVersion.getTime()) throw new Error("Bank details/readiness changed. Do not transfer; Finance must review the prepared instruction.");
-      if (p.batchId) {
+      if (p.batchId && !p.sourceAllocationId) {
         const integrity = await revalidateBatchIntegrity(p.batchId, tx);
         if (!integrity.ok || p.batch?.status !== "APPROVED") throw new Error("Batch approval or ledger integrity changed. Payment is blocked.");
       } else if (p.sourceAllocationId) {

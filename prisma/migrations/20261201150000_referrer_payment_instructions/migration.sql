@@ -74,7 +74,9 @@ ALTER TABLE "PayoutInstructionEvent" ADD CONSTRAINT "PayoutInstructionEvent_inst
 
 -- Financial invariants enforced independently of application callers.
 ALTER TABLE "PayoutInstruction" ADD CONSTRAINT "PayoutInstruction_positive_usd" CHECK ("amountCents" > 0 AND "currency" = 'USD');
-ALTER TABLE "PayoutInstruction" ADD CONSTRAINT "PayoutInstruction_one_source" CHECK (("batchId" IS NOT NULL)::integer + ("sourceAllocationId" IS NOT NULL)::integer = 1);
+-- A direct allocation can later join a bank-submission batch without losing
+-- its original source. At least one authoritative source must remain linked.
+ALTER TABLE "PayoutInstruction" ADD CONSTRAINT "PayoutInstruction_has_source" CHECK ("batchId" IS NOT NULL OR "sourceAllocationId" IS NOT NULL);
 ALTER TABLE "PayoutInstruction" ADD CONSTRAINT "PayoutInstruction_valid_status" CHECK ("status" IN ('AWAITING_APPROVAL', 'READY', 'SUBMITTED', 'SETTLED', 'FAILED'));
 ALTER TABLE "PayoutInstructionEvent" ADD CONSTRAINT "PayoutInstructionEvent_settlement_evidence" CHECK ("action" <> 'SETTLED' OR ("bankReference" IS NOT NULL AND "evidence" IS NOT NULL AND "matchedAmountCents" IS NOT NULL AND "matchedAmountCents" > 0 AND "valueDate" IS NOT NULL));
 
