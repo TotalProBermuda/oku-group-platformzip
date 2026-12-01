@@ -150,7 +150,12 @@ export default function AdminExperienceEditPage() {
     const res = await fetch(`/api/v1/admin/experiences/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(Object.fromEntries(Object.entries(form).filter(([key]) => userRoles.includes("SUPERADMIN") || !["heroImageUrlEn", "heroImageUrlEs", "heroImageUrlPt"].includes(key)))),
+      // Submit actual edits only. Sending unchanged managed fields makes an
+      // address-only save look like an attempted session-default overwrite.
+      body: JSON.stringify(Object.fromEntries(Object.entries(form).filter(([key, value]) =>
+        JSON.stringify(value) !== JSON.stringify(series?.[key as keyof ExperienceRecord]) &&
+        (userRoles.includes("SUPERADMIN") || !["heroImageUrlEn", "heroImageUrlEs", "heroImageUrlPt"].includes(key))
+      ))),
     });
     const data = await res.json() as { error?: string; issues?: Array<{ message?: string }>; series: ExperienceRecord };
     if (!res.ok) {
