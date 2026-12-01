@@ -21,12 +21,12 @@ describe.skipIf(!safe)("real PostgreSQL payout lifecycle", () => {
     await upsertOwnProfile(userId, { bankName: "CI Bank", bankCountry: "PA", accountHolderName: "CI payout recipient", accountType: "CHECKING", currency: "USD", banescoAccountNumber: "000012345678", payoutAuthorization: true });
   });
   afterAll(async () => {
-    if (instructionId) { await prisma.payoutInstructionEvent.deleteMany({ where: { instructionId } }); await prisma.payoutInstruction.delete({ where: { id: instructionId } }); }
-    if (allocationId) await prisma.commissionAllocation.delete({ where: { id: allocationId } });
-    if (ruleId) await prisma.commissionRule.delete({ where: { id: ruleId } });
-    if (tableId) await prisma.tableSession.delete({ where: { id: tableId } });
-    if (venueId) await prisma.venue.delete({ where: { id: venueId } });
-    if (userId) { await prisma.referralActor.deleteMany({ where: { userId } }); await prisma.auditLog.deleteMany({ where: { actorId: userId } }); await prisma.user.delete({ where: { id: userId } }); }
+    if (instructionId) { await prisma.payoutInstructionEvent.deleteMany({ where: { instructionId } }); await prisma.payoutInstruction.delete({ where: { id: instructionId }, select: { id: true } }); }
+    if (allocationId) await prisma.commissionAllocation.delete({ where: { id: allocationId }, select: { id: true } });
+    if (ruleId) await prisma.commissionRule.delete({ where: { id: ruleId }, select: { id: true } });
+    if (tableId) await prisma.tableSession.delete({ where: { id: tableId }, select: { id: true } });
+    if (venueId) await prisma.venue.delete({ where: { id: venueId }, select: { id: true } });
+    if (userId) { await prisma.referralActor.deleteMany({ where: { userId } }); await prisma.auditLog.deleteMany({ where: { actorId: userId } }); await prisma.user.delete({ where: { id: userId }, select: { id: true } }); }
     if (previousKey === undefined) delete process.env.APP_ENCRYPTION_KEY; else process.env.APP_ENCRYPTION_KEY = previousKey;
   });
   it("blocks incomplete bank readiness; settles exact approved earnings with two reviewers and immutable evidence", async () => {
@@ -34,7 +34,7 @@ describe.skipIf(!safe)("real PostgreSQL payout lifecycle", () => {
     await prisma.beneficiaryProfile.update({ where: { userId }, data: { bankReadinessStatus: "BANK_READY", proofOfAddressStatus: "NOT_REQUIRED", identificationStatus: "NOT_REQUIRED", taxOrRucStatus: "NOT_REQUIRED" } });
     instructionId = await prepareAllocationPayment(allocationId, userId);
     expect(await prepareAllocationPayment(allocationId, userId)).toBe(instructionId);
-    expect(await prisma.influencerProfile.findUnique({ where: { userId } })).toBeNull();
+    expect(await prisma.influencerProfile.findUnique({ where: { userId }, select: { id: true } })).toBeNull();
     await expect(paymentAction(instructionId, userId, "approve", "", "")).rejects.toThrow(/different/);
     await paymentAction(instructionId, `${prefix}-checker`, "approve", "", "");
     const details = await paymentAction(instructionId, userId, "reveal", "", "");
@@ -43,7 +43,7 @@ describe.skipIf(!safe)("real PostgreSQL payout lifecycle", () => {
     await expect(paymentAction(instructionId, userId, "settle", prefix, "CI bank statement record", 4500, "2026-01-01")).rejects.toThrow(/different/);
     await expect(paymentAction(instructionId, `${prefix}-checker`, "settle", prefix, "CI bank statement record", 4400, "2026-01-01")).rejects.toThrow(/exactly/);
     await paymentAction(instructionId, `${prefix}-checker`, "settle", prefix, "CI bank statement record", 4500, "2026-01-01");
-    expect((await prisma.commissionAllocation.findUnique({ where: { id: allocationId } }))?.status).toBe("PAID");
+    expect((await prisma.commissionAllocation.findUnique({ where: { id: allocationId }, select: { status: true } }))?.status).toBe("PAID");
     const rows = await listPayments(userId);
     expect(rows[0].status).toBe("SETTLED");
     expect(rows[0].events.map(e => e.action)).toEqual(["PREPARED", "APPROVED", "COORDINATES_VIEWED", "SUBMITTED", "SETTLED"]);
