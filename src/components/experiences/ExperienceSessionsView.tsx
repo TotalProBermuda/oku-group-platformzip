@@ -77,7 +77,7 @@ export default function ExperienceSessionsView({
   function renderSession(session: Session) {
     const sessionTitle = session.title ?? null;
     const artwork = sessionPlacementArtworkCandidates(session, locale, "thumbnail", seriesArtwork ?? { heroImageUrl: seriesImage });
-    const mobileArtwork = artwork;
+    const mobileArtwork = sessionPlacementArtworkCandidates(session, locale, "thumbnail", seriesArtwork ?? { heroImageUrl: seriesImage }, true);
     const description = session.description ?? seriesDescription;
     const coHosts = [...(seriesHosts ?? []), ...(session.eventHosts ?? [])].filter((host) => host.role === "CO_HOST");
     const prices = ticketTypes.filter(ticket => sessionProductEnabled(session, { sessionDefaults: seriesSessionDefaults }, ticket.id)).map((ticket) => session.ticketPrices?.find((override) => override.ticketTypeId === ticket.id)?.priceCents ?? ticket.priceCents);

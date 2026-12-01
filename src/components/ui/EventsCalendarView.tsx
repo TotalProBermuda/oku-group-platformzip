@@ -207,7 +207,7 @@ export default function EventsCalendarView({ locale, labels: l }: Props) {
     const title = session.series.title;
     const sessionTitle = session.title ?? null;
     const artwork = sessionPlacementArtworkCandidates(session, locale, compact ? "calendar" : "card", session.series);
-    const mobileArtwork = artwork;
+    const mobileArtwork = sessionPlacementArtworkCandidates(session, locale, compact ? "calendar" : "card", session.series, true);
     const coHosts = [...(session.series.seriesHosts ?? []), ...(session.eventHosts ?? [])].filter((host) => host.role === "CO_HOST");
     const { view, buy } = eventLinks(session);
     return (

@@ -22,12 +22,13 @@ export const sessionMobileArtworkFields = ["flyerImageUrlMobileEn", "flyerImageU
 
 export type EventArtworkPlacement = "square" | "portrait" | "story" | "card" | "calendar" | "ticket" | "thumbnail" | "host" | "hero" | "banner";
 /** Placement-specific derivatives are optional. Existing events keep their normal fallback. */
-export function sessionPlacementArtworkCandidates(session: SessionArtwork, locale: string, placement: EventArtworkPlacement, series?: SeriesArtwork): string[] {
+export function sessionPlacementArtworkCandidates(session: SessionArtwork, locale: string, placement: EventArtworkPlacement, series?: SeriesArtwork, mobile = false): string[] {
   const language = locale === "es" || locale === "pt" ? locale : "en";
   const fields = session.fieldModes as Record<string, { mode?: string; value?: unknown }> | undefined;
   const selected = fields?.[`artworkPlacement.${placement}.${language}`];
   if (selected?.mode === "clear") return [];
-  return uniqueSafe([selected?.mode === "override" && typeof selected.value === "string" ? selected.value : null, ...sessionArtworkCandidates(session, language, series)]);
+  const fallback = mobile ? sessionMobileArtworkCandidates(session, language, series) : sessionArtworkCandidates(session, language, series);
+  return uniqueSafe([selected?.mode === "override" && typeof selected.value === "string" ? selected.value : null, ...fallback]);
 }
 
 /** No script/data URLs, protocol-relative URLs, credentials or transient presigns.

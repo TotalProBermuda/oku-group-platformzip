@@ -41,5 +41,6 @@ describe("localized placement artwork", () => {
   it("rejects unsafe placement URLs and preserves legacy fallbacks", () => {
     const unsafe = { ...session, fieldModes: { "artworkPlacement.card.es": { mode: "override", value: "javascript:alert(1)" } } };
     expect(sessionPlacementArtworkCandidates(unsafe, "es", "card")[0]).toBe("/es.webp");
+    expect(sessionPlacementArtworkCandidates({ flyerImageUrlEs: "/es.webp", flyerImageUrlMobileEs: "/es-mobile.webp" }, "es", "card", undefined, true)[0]).toBe("/es-mobile.webp");
   });
 });
