@@ -5,7 +5,7 @@ import { prepareAllocationPayment, paymentAction, listPayments } from "@/server/
 import { upsertOwnProfile } from "@/server/beneficiaries/beneficiaryService";
 
 // Never seed or mutate a remote/production database. CI provisions this DB.
-const safe = process.env.CI === "true" && /^postgres(?:ql)?:\/\/[^/]*@(127\.0\.0\.1|localhost):\d+\/oku_ci(?:\?|$)/.test(process.env.DATABASE_URL ?? "");
+const safe = process.env.CI === "true" && /^postgres(?:ql)?:\/\/[^/]*@(127\.0\.0\.1|localhost):\d+\/oku_payout_ci(?:\?|$)/.test(process.env.DATABASE_URL ?? "");
 describe.skipIf(!safe)("real PostgreSQL payout lifecycle", () => {
   const prefix = `payout-ci-${Date.now()}`;
   let userId: string, allocationId: string, venueId: string, tableId: string, ruleId: string, instructionId: string;
