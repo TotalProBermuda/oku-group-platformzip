@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 const { tx, integrity, ready } = vi.hoisted(() => ({
-  tx: { $queryRaw: vi.fn(), ledgerEntry: { create: vi.fn() }, payoutInstruction: { findUnique: vi.fn(), findMany: vi.fn(), update: vi.fn(), create: vi.fn() }, payoutInstructionEvent: { create: vi.fn(), findFirst: vi.fn() }, auditLog: { create: vi.fn() }, beneficiaryProfile: { findUnique: vi.fn() }, commissionAllocation: { findUnique: vi.fn(), update: vi.fn() }, payoutBatch: { findUnique: vi.fn() } },
+  tx: { $queryRaw: vi.fn(), user: { findUnique: vi.fn() }, ledgerEntry: { create: vi.fn() }, payoutInstruction: { findUnique: vi.fn(), findMany: vi.fn(), update: vi.fn(), create: vi.fn() }, payoutInstructionEvent: { create: vi.fn(), findFirst: vi.fn() }, auditLog: { create: vi.fn() }, beneficiaryProfile: { findUnique: vi.fn() }, commissionAllocation: { findUnique: vi.fn(), update: vi.fn() }, payoutBatch: { findUnique: vi.fn() } },
   integrity: vi.fn(), ready: vi.fn(),
 }));
 vi.mock("@/lib/prisma", () => ({ prisma: { ...tx, $transaction: async (fn: (t: typeof tx) => unknown) => fn(tx) } }));
@@ -10,8 +10,12 @@ vi.mock("@/server/payouts/payoutBatchService", () => ({ revalidateBatchIntegrity
 import { assertPaymentTransition, assertSettlementEvidence, listPayments, paymentAction, preparePayments } from "@/server/payouts/paymentInstructions";
 const version = new Date("2026-01-01");
 const payment = () => ({ id: "pay", status: "READY", batchId: "batch", batch: { status: "APPROVED" }, beneficiaryUserId: "user", beneficiaryVersion: version, amountCents: 4500, submittedById: "maker", createdById: "maker", destinationEncrypted: 'encrypted:{"accountNumber":"0012345"}' });
-beforeEach(() => { vi.clearAllMocks(); tx.payoutInstruction.findUnique.mockResolvedValue(payment()); tx.beneficiaryProfile.findUnique.mockResolvedValue({ updatedAt: version }); ready.mockReturnValue({ ready: true }); integrity.mockResolvedValue({ ok: true }); tx.payoutInstructionEvent.findFirst.mockResolvedValue(null); });
+beforeEach(() => { vi.clearAllMocks(); tx.user.findUnique.mockResolvedValue({ status: "ACTIVE" }); tx.payoutInstruction.findUnique.mockResolvedValue(payment()); tx.beneficiaryProfile.findUnique.mockResolvedValue({ updatedAt: version }); ready.mockReturnValue({ ready: true }); integrity.mockResolvedValue({ ok: true }); tx.payoutInstructionEvent.findFirst.mockResolvedValue(null); });
 describe("payment controls", () => {
+  it("blocks transfer details for a suspended recipient", async () => {
+    tx.user.findUnique.mockResolvedValue({ status: "SUSPENDED" });
+    await expect(paymentAction("pay", "maker", "reveal", "", "")).rejects.toThrow(/not active/);
+  });
   it("does not permit settlement directly from ready or exported", () => {
     expect(() => assertPaymentTransition("READY", "settle", "checker", "maker")).toThrow();
     expect(() => assertPaymentTransition("EXPORTED", "settle", "checker", "maker")).toThrow();

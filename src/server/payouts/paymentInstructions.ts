@@ -71,6 +71,7 @@ export async function preparePayments(batchId: string, actorId: string) {
     for (const [influencerId, entries] of recipients) {
       const userId = entries[0].influencer.userId;
       if (!userId) throw new Error("Recipient has no linked portal account.");
+      if ((await tx.user.findUnique({ where: { id: userId }, select: { status: true } }))?.status !== "ACTIVE") throw new Error("Recipient portal account is not active.");
       const beneficiary = await tx.beneficiaryProfile.findUnique({ where: { userId } });
       if (!beneficiary || !evaluatePayoutReadiness(beneficiary).ready || !beneficiary.banescoAccountNumberEncrypted || !beneficiary.bankCountry || !beneficiary.bankName || !beneficiary.accountHolderName || !beneficiary.accountType) throw new Error("Recipient bank details require Finance approval, receiving country, and bank readiness.");
       const amountCents = entries.reduce((sum, e) => sum + (e.type === "COMMISSION_EARNED" ? e.amountCents : -Math.abs(e.amountCents)), 0);
@@ -107,6 +108,7 @@ export async function paymentAction(id: string, actorId: string, action: "reprep
     await tx.$queryRaw`SELECT id FROM "PayoutInstruction" WHERE id = ${id} FOR UPDATE`;
     const p = await tx.payoutInstruction.findUnique({ where: { id }, include: { batch: true } });
     if (!p) throw new Error("Payment not found.");
+    if (["reprepare", "approve", "submit", "reveal"].includes(action) && (await tx.user.findUnique({ where: { id: p.beneficiaryUserId }, select: { status: true } }))?.status !== "ACTIVE") throw new Error("Recipient portal account is not active.");
     if (action === "reprepare") {
       assertPaymentTransition(p.status, action, actorId, p.submittedById);
       if (evidence.trim().length < 10) throw new Error("Document why replacement/retry is safe, including confirmation that no previous attempt remains pending.");
