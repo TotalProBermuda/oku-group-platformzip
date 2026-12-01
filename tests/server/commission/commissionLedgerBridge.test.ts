@@ -98,7 +98,7 @@ vi.mock("@/lib/prisma", () => ({
           return allocDb[where.id] ?? null;
         }),
       };
-      return cb({ ledgerEntry: txLedger, commissionAllocation: txAlloc });
+      return cb({ ledgerEntry: txLedger, commissionAllocation: txAlloc, $queryRaw: vi.fn(), payoutInstruction: { findUnique: vi.fn().mockResolvedValue(null) } });
     }),
   },
 }));

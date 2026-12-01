@@ -147,7 +147,7 @@ export default function PayoutBatchesPanel({ initialBatches }: { initialBatches:
             In flight ({batches.filter(b => flightStatuses.includes(b.status)).length})
           </TabButton>
           <TabButton active={tab === "completed"} onClick={() => setTab("completed")}>
-            Completed ({batches.filter(b => completedStatuses.includes(b.status) || b.status === "OPEN").length})
+            Reviewed / exported — not proof of payment ({batches.filter(b => completedStatuses.includes(b.status) || b.status === "OPEN").length})
           </TabButton>
         </div>
         <button

@@ -7,6 +7,7 @@ import { getTranslations } from "@/i18n/getTranslations";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import Navbar from "@/components/Navbar";
 import PortalNav from "@/components/PortalNav";
+import PayoutSetupBanner from "@/components/account/PayoutSetupBanner";
 import ProfileCompletionBanner from "@/components/influencer/ProfileCompletionBanner";
 import type { Locale } from "@/types/i18n";
 
@@ -59,6 +60,7 @@ export default async function InfluencerLayout({ children }: { children: React.R
       />
       <PortalNav title="Influencer Portal" />
       <ProfileCompletionBanner />
+      <PayoutSetupBanner />
       <main style={{ minHeight: "70vh", background: "var(--color-bg)" }}>{children}</main>
     </LocaleProvider>
   );

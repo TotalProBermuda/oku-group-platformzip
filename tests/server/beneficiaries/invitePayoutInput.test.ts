@@ -18,6 +18,7 @@ describe("validateInvitePayoutDetails", () => {
     const result = validateInvitePayoutDetails({
       ...validInput,
       bankName: "Another Supported Bank",
+      bankCountry: null,
     }, "Invited Name");
     expect(result.ok).toBe(true);
     if (result.ok) expect(result.data.bankName).toBe("Another Supported Bank");
@@ -80,6 +81,7 @@ describe("validateInvitePayoutDetails", () => {
     expect(result.data).toEqual({
       name: "Alex Referrer",
       bankName: "Another Supported Bank",
+      bankCountry: null,
       accountHolderName: "Alex Referrer",
       accountType: "CHECKING",
       currency: "USD",

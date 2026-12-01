@@ -1,4 +1,5 @@
 import AdminPageShell from "@/components/admin/AdminPageShell";
+import PaymentsPanel from "@/components/admin/payouts/PaymentsPanel";
 import Link from "next/link";
 import PayoutBatchesPanel from "@/components/admin/payouts/PayoutBatchesPanel";
 import { listBatches } from "@/server/payouts/payoutBatchService";
@@ -45,6 +46,7 @@ export default async function AdminPayoutsPage() {
         </Link>
       </div>
       <PayoutBatchesPanel initialBatches={batches} />
+      <PaymentsPanel />
     </AdminPageShell>
   );
 }

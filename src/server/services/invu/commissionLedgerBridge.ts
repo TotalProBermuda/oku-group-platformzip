@@ -98,6 +98,9 @@ export async function bridgeAllocationToLedger(
   let ledgerEntryId: string;
   try {
     const result = await prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "CommissionAllocation" WHERE id = ${allocationId} FOR UPDATE`;
+      const directPayment = await tx.payoutInstruction.findUnique({ where: { sourceAllocationId: allocationId }, select: { id: true } });
+      if (directPayment) throw new Error("Allocation already claimed by an individual payout instruction.");
       // Final idempotency check inside transaction
       const existingEntry = await tx.ledgerEntry.findUnique({
         where: { commissionAllocationId: allocationId },

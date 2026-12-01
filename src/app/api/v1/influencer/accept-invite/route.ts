@@ -72,7 +72,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: validation.error }, { status: 400 });
   }
   const {
-    name: userName, bankName: normalizedBankName,
+    name: userName, bankName: normalizedBankName, bankCountry,
     accountHolderName: normalizedHolder, accountType: normalizedAccountType,
     currency: normalizedCurrency, swiftBic: normalizedSwift,
     accountNumber: normalizedAccountNumber,
@@ -189,6 +189,7 @@ export async function POST(req: NextRequest) {
         banescoAccountNumberEncrypted: encryptedAccountNumber,
         banescoAccountLast4: accountNumberLast4,
         bankName: normalizedBankName,
+        bankCountry,
         accountHolderName: normalizedHolder,
         accountType: normalizedAccountType,
         currency: normalizedCurrency,

@@ -47,6 +47,7 @@ export type BeneficiaryProfileView = {
   bank: {
     accountLast4: string | null;
     bankName: string | null;
+    bankCountry?: string | null;
     accountHolderName: string | null;
     accountType: BankAccountTypeValue | null;
     currency: string;
@@ -84,6 +85,7 @@ export type SelfServiceInput = {
   /** When provided, encrypts and overwrites the stored account number. */
   banescoAccountNumber?: string | null;
   bankName?: string | null;
+  bankCountry?: string | null;
   accountHolderName?: string | null;
   accountType?: BankAccountTypeValue | null;
   currency?: string | null;
@@ -175,6 +177,7 @@ function toView(p: BeneficiaryProfile): BeneficiaryProfileView {
     bank: {
       accountLast4: p.banescoAccountLast4,
       bankName: p.bankName,
+      bankCountry: p.bankCountry,
       accountHolderName: p.accountHolderName,
       accountType: (p.accountType as BankAccountTypeValue | null) ?? null,
       currency: p.currency,
@@ -383,12 +386,20 @@ function buildUpdateData(input: AdminOverrideInput): Prisma.BeneficiaryProfileUp
           "APP_ENCRYPTION_KEY is not configured; bank account number cannot be saved.",
         );
       }
-      const trimmed = input.banescoAccountNumber.replace(/\s|-/g, "");
+      const trimmed = input.banescoAccountNumber.trim();
+      if (trimmed.length < 5 || trimmed.length > 128 || /[\u0000-\u001f\u007f]/.test(trimmed)) {
+        throw Object.assign(new Error("Enter a valid bank account identifier (5–128 characters)."), { status: 400 });
+      }
       data.banescoAccountNumberEncrypted = encryptSecret(trimmed);
       data.banescoAccountLast4 = maskSecret(trimmed).last4;
     }
   }
   if (input.bankName !== undefined) data.bankName = input.bankName?.trim() || null;
+  if (input.bankCountry !== undefined) {
+    const country = input.bankCountry?.trim().toUpperCase();
+    if (country && !/^[A-Z]{2}$/.test(country)) throw Object.assign(new Error("Use a two-letter bank country code."), { status: 400 });
+    data.bankCountry = country || null;
+  }
   if (input.accountHolderName !== undefined)
     data.accountHolderName = input.accountHolderName?.trim() || null;
   if (input.accountType !== undefined) data.accountType = input.accountType ?? null;
@@ -447,6 +458,7 @@ function bankFieldsTouched(input: SelfServiceInput): boolean {
   return (
     input.banescoAccountNumber !== undefined ||
     input.bankName !== undefined ||
+    input.bankCountry !== undefined ||
     input.accountHolderName !== undefined ||
     input.accountType !== undefined ||
     input.swiftBic !== undefined ||

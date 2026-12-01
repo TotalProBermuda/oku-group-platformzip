@@ -7,6 +7,7 @@ import { scrubErrorMessage } from "@/server/security/logScrub";
 export const dynamic = "force-dynamic";
 
 function errorStatus(error: unknown): number {
+  if (error instanceof z.ZodError) return 400;
   if (typeof error === "object" && error !== null && "status" in error && typeof error.status === "number") {
     return error.status;
   }
@@ -15,10 +16,11 @@ function errorStatus(error: unknown): number {
 
 const PatchBody = z.object({
   banescoAccountNumber: z.string().nullable().optional(),
-  bankName: z.string().nullable().optional(),
-  accountHolderName: z.string().nullable().optional(),
+  bankName: z.string().trim().min(1).max(120).nullable().optional(),
+  bankCountry: z.string().trim().regex(/^[A-Za-z]{2}$/).nullable().optional(),
+  accountHolderName: z.string().trim().min(1).max(120).nullable().optional(),
   accountType: z.enum(["CHECKING", "SAVINGS"]).nullable().optional(),
-  currency: z.string().nullable().optional(),
+  currency: z.literal("USD").optional(),
   swiftBic: z.string().nullable().optional(),
   statusEmailOptOut: z.boolean().optional(),
   payoutAuthorization: z.boolean().optional(),
