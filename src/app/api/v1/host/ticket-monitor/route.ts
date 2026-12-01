@@ -57,7 +57,8 @@ export async function GET() {
       truncated: sessionsTruncated || ticketsTruncated,
       updatedAt: now.toISOString(),
     });
-  } catch (error: any) {
-    return NextResponse.json({ ok: false, error: error.message ?? "Unable to load ticket monitor" }, { status: error.status || 500 });
+  } catch (error: unknown) {
+    const status = error && typeof error === "object" && "status" in error && typeof error.status === "number" ? error.status : 500;
+    return NextResponse.json({ ok: false, error: status < 500 && error instanceof Error ? error.message : "Unable to load ticket monitor" }, { status });
   }
 }

@@ -16,7 +16,7 @@ import { SERIES_SOCIAL_LINK_LABELS } from "@/lib/socialLinks";
 import type { Metadata } from "next";
 import EventArtwork from "@/components/ui/EventArtwork";
 import ExpandableText from "@/components/ui/ExpandableText";
-import { seriesArtworkCandidates, sessionArtworkCandidates, type SessionArtwork, type SeriesArtwork } from "@/lib/eventArtwork";
+import { seriesArtworkCandidates, sessionPlacementArtworkCandidates, type SessionArtwork, type SeriesArtwork } from "@/lib/eventArtwork";
 import { sessionProductEnabled } from "@/server/commerce/sessionProducts";
 
 const BASE = process.env.APP_BASE_URL || "http://localhost:5000";
@@ -120,7 +120,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const seriesTitle = series.title ?? content?.title ?? slug;
   const title = focusedSession?.title ? `${seriesTitle} — ${focusedSession.title}` : seriesTitle;
   const description = focusedSession?.subtitle || focusedSession?.description || series.description || content?.description || "";
-  const imageUrl = (focusedSession ? sessionArtworkCandidates(focusedSession, safeLocale, series) : seriesArtworkCandidates(series, safeLocale))[0];
+  const imageUrl = (focusedSession ? sessionPlacementArtworkCandidates(focusedSession, safeLocale, "square", series) : seriesArtworkCandidates(series, safeLocale))[0];
   const canonicalUrl = focusedSession
     ? `${PUBLIC_BASE}/${safeLocale}/experiences/${slug}/sessions/${encodeURIComponent(focusedSession.id)}`
     : `${PUBLIC_BASE}/${safeLocale}/experiences/${slug}`;
@@ -132,7 +132,7 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
       title,
       description,
       url: canonicalUrl,
-      images: imageUrl ? [{ url: imageUrl, width: focusedSession ? 1080 : 1200, height: focusedSession ? 1350 : 630, alt: title }] : [],
+      images: imageUrl ? [{ url: imageUrl, width: focusedSession ? 1080 : 1200, height: focusedSession ? 1080 : 630, alt: title }] : [],
       type: "website",
     },
     twitter: {
@@ -179,7 +179,7 @@ export default async function ExperienceDetailPage({ params, searchParams, dedic
   const focusSessionId = sessions.some((event) => event.id === requestedSessionId) ? requestedSessionId : null;
   const focusSession = focusSessionId ? sessions.find((event) => event.id === focusSessionId) : null;
   if (requestedSessionId && !focusSession) notFound();
-  const heroArtwork = focusSession ? sessionArtworkCandidates(focusSession, safeLocale, series) : seriesArtworkCandidates(series, safeLocale);
+  const heroArtwork = focusSession ? sessionPlacementArtworkCandidates(focusSession, safeLocale, "portrait", series) : seriesArtworkCandidates(series, safeLocale);
   const displayedTicketTypes = focusSession
     ? ticketTypes.filter((ticket) => sessionProductEnabled(focusSession, series, ticket.id))
     : ticketTypes;

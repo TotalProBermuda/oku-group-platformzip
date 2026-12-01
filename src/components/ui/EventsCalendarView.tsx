@@ -3,7 +3,7 @@
 import { useState, useEffect, useMemo, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import ResponsiveEventArtwork from "@/components/ui/ResponsiveEventArtwork";
-import { sessionArtworkCandidates, sessionMobileArtworkCandidates, type SeriesArtwork, type SessionArtwork } from "@/lib/eventArtwork";
+import { sessionPlacementArtworkCandidates, type SeriesArtwork, type SessionArtwork } from "@/lib/eventArtwork";
 
 interface SessionRow extends SessionArtwork {
   id: string;
@@ -206,8 +206,8 @@ export default function EventsCalendarView({ locale, labels: l }: Props) {
   function sessionCard(session: SessionRow, compact = false) {
     const title = session.series.title;
     const sessionTitle = session.title ?? null;
-    const artwork = sessionArtworkCandidates(session, locale, session.series);
-    const mobileArtwork = sessionMobileArtworkCandidates(session, locale, session.series);
+    const artwork = sessionPlacementArtworkCandidates(session, locale, compact ? "calendar" : "card", session.series);
+    const mobileArtwork = sessionPlacementArtworkCandidates(session, locale, compact ? "calendar" : "card", session.series, true);
     const coHosts = [...(session.series.seriesHosts ?? []), ...(session.eventHosts ?? [])].filter((host) => host.role === "CO_HOST");
     const { view, buy } = eventLinks(session);
     return (

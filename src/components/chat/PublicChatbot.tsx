@@ -172,13 +172,14 @@ export default function PublicChatbot() {
         const response = await fetch(`/api/v1/chat/${encodeURIComponent(sessionToken)}`, { cache: "no-store" });
         const payload = await response.json();
         if (!alive || !payload.ok || !Array.isArray(payload.data?.messages)) return;
-        const fresh: Message[] = payload.data.messages.filter((row: any) => {
+        type HostReply = { id: string; createdAt: string; senderRole: string; content: string };
+        const fresh: Message[] = payload.data.messages.filter((row: HostReply) => {
           if (row.senderRole !== "HOST") return false;
           const key = `${row.id}:${row.createdAt}`;
           if (seenHostMessageKeys.current.has(key)) return false;
           seenHostMessageKeys.current.add(key);
           return true;
-        }).map((row: any) => ({ role: "bot", text: row.content }));
+        }).map((row: HostReply) => ({ role: "bot", text: row.content }));
         if (fresh.length) setMsgs((current) => [...current, ...fresh]);
       } catch {
         // A transient poll failure does not interrupt guest messaging.

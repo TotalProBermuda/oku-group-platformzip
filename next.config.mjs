@@ -2,6 +2,9 @@ import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // BullMQ loads optional native adapters at runtime; webpack must not resolve
+  // adapters that this Redis-based deployment does not install or use.
+  serverExternalPackages: ["bullmq"],
   experimental: {
     serverActions: {
       allowedOrigins: ["localhost:3000", "0.0.0.0:5000"],
