@@ -225,6 +225,7 @@ export default async function ExperienceDetailPage({ params, searchParams, dedic
             {series.city && <span style={{ fontSize: 13, color: "rgba(255,255,255,0.6)" }}>📍 {series.city}{series.venueAddress ? ` — ${series.venueAddress}` : ""}</span>}
             {(focusSession ?? firstSession) && <span style={{ fontSize: 13, color: "rgba(255,255,255,0.78)" }}>📅 {fmtDate((focusSession ?? firstSession).startsAt)}{focusSession ? ` · ${fmtTime(focusSession.startsAt)}–${fmtTime(focusSession.endsAt)}` : ""}</span>}
           </div>
+          {focusSession && <Link href={localePath(safeLocale, `/series/${series.slug}`)} className="btn btn-secondary" style={{ display: "inline-flex", marginBottom: 20, background: "rgba(255,255,255,.08)", color: "white", borderColor: "rgba(255,255,255,.3)" }}>{safeLocale === "es" ? "Ver serie" : safeLocale === "pt" ? "Ver série" : "View series"} →</Link>}
           {/* Social sharing in hero */}
           <ShareButtons
             url={pageUrl}
