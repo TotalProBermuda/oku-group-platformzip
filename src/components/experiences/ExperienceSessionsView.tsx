@@ -5,7 +5,7 @@ import Link from "next/link";
 import AddToCalendar from "@/components/ui/AddToCalendar";
 import ExpandableText from "@/components/ui/ExpandableText";
 import ResponsiveEventArtwork from "@/components/ui/ResponsiveEventArtwork";
-import { sessionArtworkCandidates, sessionMobileArtworkCandidates, type SessionArtwork, type SeriesArtwork } from "@/lib/eventArtwork";
+import { sessionPlacementArtworkCandidates, type SessionArtwork, type SeriesArtwork } from "@/lib/eventArtwork";
 import { sessionProductEnabled } from "@/server/commerce/sessionProducts";
 
 type Session = SessionArtwork & {
@@ -76,8 +76,8 @@ export default function ExperienceSessionsView({
 
   function renderSession(session: Session) {
     const sessionTitle = session.title ?? null;
-    const artwork = sessionArtworkCandidates(session, locale, seriesArtwork ?? { heroImageUrl: seriesImage });
-    const mobileArtwork = sessionMobileArtworkCandidates(session, locale, seriesArtwork ?? { heroImageUrl: seriesImage });
+    const artwork = sessionPlacementArtworkCandidates(session, locale, "thumbnail", seriesArtwork ?? { heroImageUrl: seriesImage });
+    const mobileArtwork = artwork;
     const description = session.description ?? seriesDescription;
     const coHosts = [...(seriesHosts ?? []), ...(session.eventHosts ?? [])].filter((host) => host.role === "CO_HOST");
     const prices = ticketTypes.filter(ticket => sessionProductEnabled(session, { sessionDefaults: seriesSessionDefaults }, ticket.id)).map((ticket) => session.ticketPrices?.find((override) => override.ticketTypeId === ticket.id)?.priceCents ?? ticket.priceCents);

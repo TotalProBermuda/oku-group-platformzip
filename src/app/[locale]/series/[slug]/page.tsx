@@ -5,7 +5,7 @@ import { localePath } from "@/i18n/utils";
 import { getSeriesContent, getSessionTitle, getTicketTypeName } from "@/data/seriesTranslations";
 import type { Locale } from "@/types/i18n";
 import { seriesLocationLabel } from "@/lib/locations";
-import { seriesArtworkCandidates, sessionArtworkCandidates } from "@/lib/eventArtwork";
+import { seriesArtworkCandidates, sessionArtworkCandidates, sessionPlacementArtworkCandidates } from "@/lib/eventArtwork";
 
 const BASE = process.env.APP_BASE_URL || "http://localhost:5000";
 
@@ -167,7 +167,7 @@ export default async function SeriesDetailPage({ params }: Props) {
                   const remaining = sess.capacity - sess.soldCount;
                   const pctFull = Math.round((sess.soldCount / sess.capacity) * 100);
                   const sessionTitle = getSessionTitle(sess.title || `${c.sessionLabel} ${idx + 1}`, safeLocale);
-                  const sessionArtwork = sessionArtworkCandidates(sess, safeLocale, series)[0];
+                  const sessionArtwork = sessionPlacementArtworkCandidates(sess, safeLocale, "card", series)[0];
                   const sessionPageUrl = localePath(safeLocale, `/experiences/${series.slug}/sessions/${sess.id}`);
                   const sessionCheckoutUrl = localePath(safeLocale, `/checkout/${series.slug}?sessionId=${encodeURIComponent(sess.id)}`);
                   return (

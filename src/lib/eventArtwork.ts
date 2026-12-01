@@ -20,6 +20,16 @@ export const seriesArtworkFields = ["heroImageUrlEn", "heroImageUrlEs", "heroIma
 export const sessionArtworkFields = ["flyerImageUrlEn", "flyerImageUrlEs", "flyerImageUrlPt"] as const;
 export const sessionMobileArtworkFields = ["flyerImageUrlMobileEn", "flyerImageUrlMobileEs", "flyerImageUrlMobilePt"] as const;
 
+export type EventArtworkPlacement = "square" | "portrait" | "story" | "card" | "calendar" | "ticket" | "thumbnail" | "host" | "hero" | "banner";
+/** Placement-specific derivatives are optional. Existing events keep their normal fallback. */
+export function sessionPlacementArtworkCandidates(session: SessionArtwork, locale: string, placement: EventArtworkPlacement, series?: SeriesArtwork): string[] {
+  const language = locale === "es" || locale === "pt" ? locale : "en";
+  const fields = session.fieldModes as Record<string, { mode?: string; value?: unknown }> | undefined;
+  const selected = fields?.[`artworkPlacement.${placement}.${language}`];
+  if (selected?.mode === "clear") return [];
+  return uniqueSafe([selected?.mode === "override" && typeof selected.value === "string" ? selected.value : null, ...sessionArtworkCandidates(session, language, series)]);
+}
+
 /** No script/data URLs, protocol-relative URLs, credentials or transient presigns.
  * Same-origin media/assets are allowed; this only renders images, never fetches URLs server-side.
  */
@@ -58,7 +68,7 @@ export function sessionArtworkCandidates(session: SessionArtwork, locale: string
 
 /** Checkout must retain series branding even when this session has no localized flyer. */
 export function checkoutArtworkCandidates(session: SessionArtwork | null | undefined, locale: string, series: SeriesArtwork): string[] {
-  const sessionCandidates = session ? sessionArtworkCandidates(session, locale, series) : [];
+  const sessionCandidates = session ? sessionPlacementArtworkCandidates(session, locale, "ticket", series) : [];
   return sessionCandidates.length > 0 ? sessionCandidates : seriesArtworkCandidates(series, locale);
 }
 

@@ -1,0 +1,23 @@
+import { NextResponse } from "next/server";
+import { z } from "zod/v3";
+import { requireSession } from "@/server/auth/session";
+import { previewWdwRelease, applyWdwRelease } from "@/server/series/wdw2027Release";
+
+const weekSchema = z.enum(["W02", "W03", "W04", "W05", "W06", "W07", "W08"]);
+export async function POST(request: Request) {
+  try {
+    const { userId, roles } = await requireSession();
+    if (!roles.includes("SUPERADMIN")) return NextResponse.json({ ok: false, error: "SuperAdmin access required." }, { status: 403 });
+    if (request.headers.get("origin") !== new URL(request.url).origin) return NextResponse.json({ ok: false, error: "Same-origin request required." }, { status: 403 });
+    const input = z.discriminatedUnion("action", [
+      z.object({ action: z.literal("preview"), week: weekSchema }).strict(),
+      z.object({ action: z.literal("apply"), week: weekSchema, digest: z.string().regex(/^[a-f0-9]{64}$/) }).strict(),
+    ]).parse(await request.json());
+    const data = input.action === "preview" ? await previewWdwRelease(input.week) : await applyWdwRelease(input.week, input.digest, userId);
+    return NextResponse.json({ ok: true, data });
+  } catch (error) {
+    const status = error instanceof z.ZodError ? 400 : error && typeof error === "object" && "status" in error && typeof error.status === "number" ? error.status : 500;
+    if (status === 500) console.error("WDW programme release failed", error);
+    return NextResponse.json({ ok: false, error: status < 500 && error instanceof Error ? error.message : "Release failed; the transaction was rolled back. Check the production schema and retry the preview." }, { status });
+  }
+}
