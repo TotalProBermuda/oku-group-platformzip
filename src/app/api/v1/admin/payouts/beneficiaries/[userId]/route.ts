@@ -16,6 +16,7 @@ export const dynamic = "force-dynamic";
 const PatchBody = z.object({
   banescoAccountNumber: z.string().nullable().optional(),
   bankName: z.string().nullable().optional(),
+  bankCountry: z.string().regex(/^[A-Za-z]{2}$/).nullable().optional(),
   accountHolderName: z.string().nullable().optional(),
   accountType: z.enum(["CHECKING", "SAVINGS"]).nullable().optional(),
   currency: z.string().nullable().optional(),

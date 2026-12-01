@@ -363,6 +363,7 @@ function DrawerBody(props: {
 
   const [form, setForm] = useState({
     bankName: row.bank.bankName ?? "",
+    bankCountry: row.bank.bankCountry ?? "",
     accountHolderName: row.bank.accountHolderName ?? "",
     accountType: (row.bank.accountType ?? "") as BankAccountTypeValue | "",
     currency: row.bank.currency ?? "USD",
@@ -383,6 +384,7 @@ function DrawerBody(props: {
   async function save() {
     const body: Record<string, unknown> = {
       bankName: form.bankName || null,
+      bankCountry: form.bankCountry || null,
       accountHolderName: form.accountHolderName || null,
       accountType: form.accountType || null,
       currency: form.currency || null,
@@ -428,6 +430,7 @@ function DrawerBody(props: {
 
       <Section title="Bank account">
         <Field label="Bank name"><input value={form.bankName} onChange={e => set("bankName", e.target.value)} style={inp} /></Field>
+        <Field label="Receiving bank country"><input maxLength={2} value={form.bankCountry} onChange={e => set("bankCountry", e.target.value.toUpperCase())} style={inp} /></Field>
         <Field label="Account holder"><input value={form.accountHolderName} onChange={e => set("accountHolderName", e.target.value)} style={inp} /></Field>
         <Field label="Account type">
           <select value={form.accountType} onChange={e => set("accountType", e.target.value as BankAccountTypeValue | "")} style={inp}>
@@ -438,7 +441,7 @@ function DrawerBody(props: {
         </Field>
         <Field label="Currency"><input value={form.currency} onChange={e => set("currency", e.target.value)} style={inp} /></Field>
         <Field label="SWIFT/BIC"><input value={form.swiftBic} onChange={e => set("swiftBic", e.target.value)} style={inp} /></Field>
-        <Field label={`Banesco account # ${row.bank.accountLast4 ? `(currently •••• ${row.bank.accountLast4})` : "(not set)"}`}>
+        <Field label={`Receiving account # ${row.bank.accountLast4 ? `(currently •••• ${row.bank.accountLast4})` : "(not set)"}`}>
           <input
             value={form.banescoAccountNumber}
             onChange={e => set("banescoAccountNumber", e.target.value)}
