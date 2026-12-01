@@ -12,9 +12,11 @@ export default function PushNotificationSetup() {
     if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistration("/").then(async r => {
       const s = await r?.pushManager.getSubscription();
       if (s && Notification.permission === "granted") {
-        // Rebind a shared device to the currently authenticated portal account.
-        const response = await fetch("/api/v1/me/push", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(s.toJSON()) });
-        setEnabled(response.ok);
+        // Read status only. A different account on a shared device must explicitly
+        // click Enable before this subscription is rebound to that account.
+        const config = await fetch("/api/v1/me/push", { cache: "no-store" }).then(res => res.json());
+        const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s.endpoint))), b => b.toString(16).padStart(2, "0")).join("");
+        setEnabled(config.deviceHashes?.includes(hash) === true);
       }
     }).catch(() => {});
   }, []);

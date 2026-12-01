@@ -45,7 +45,7 @@ export async function savePushSubscription(userId: string, input: unknown) {
     await tx.pushSubscription.upsert({ where: { endpointHash: hash }, create: {
       userId, endpointHash: hash, subscriptionEncrypted: encryptSecret(JSON.stringify(subscription)),
     }, update: { userId, subscriptionEncrypted: encryptSecret(JSON.stringify(subscription)) } });
-    await tx.auditLog.create({ data: { actorId: userId, action: "notifications.push.opted_in", metadata: { endpointHash: hash } } });
+    await tx.auditLog.create({ data: { actorId: userId, action: existing?.userId === userId ? "notifications.push.refreshed" : "notifications.push.opted_in", metadata: { endpointHash: hash, consentVersion: "oku-payout-reminders-v1" } } });
   });
 }
 
