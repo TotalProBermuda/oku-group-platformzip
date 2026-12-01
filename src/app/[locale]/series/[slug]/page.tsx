@@ -2,10 +2,11 @@ import Link from "next/link";
 import { getTranslations } from "@/i18n/getTranslations";
 import { isValidLocale } from "@/i18n/config";
 import { localePath } from "@/i18n/utils";
-import { getSeriesContent, getSessionTitle, getTicketTypeName } from "@/data/seriesTranslations";
+import { getSeriesContent, getSessionTitle } from "@/data/seriesTranslations";
 import type { Locale } from "@/types/i18n";
 import { seriesLocationLabel } from "@/lib/locations";
 import { seriesArtworkCandidates, sessionArtworkCandidates, sessionPlacementArtworkCandidates } from "@/lib/eventArtwork";
+import { upcomingSeriesSessions } from "@/lib/upcomingSeriesSessions";
 
 const BASE = process.env.APP_BASE_URL || "http://localhost:5000";
 
@@ -22,13 +23,13 @@ interface PublicSeries {
   venue: string | null;
   hostType: string | null;
   ticketTypes: Array<{ id: string; name: string; description: string | null; priceCents: number; maxPerOrder: number }>;
-  sessions: Array<{ id: string; title: string | null; startsAt: string; endsAt: string; capacity: number; soldCount: number; flyerImageUrl?: string | null; flyerImageUrlEn?: string | null; flyerImageUrlEs?: string | null; flyerImageUrlPt?: string | null; flyerImageUrlMobileEn?: string | null; flyerImageUrlMobileEs?: string | null; flyerImageUrlMobilePt?: string | null; fieldModes?: unknown }>;
+  sessions: Array<{ id: string; title: string | null; startsAt: string; endsAt: string; status?: string; allowLateSales?: boolean; capacity: number; soldCount: number; flyerImageUrl?: string | null; flyerImageUrlEn?: string | null; flyerImageUrlEs?: string | null; flyerImageUrlPt?: string | null; flyerImageUrlMobileEn?: string | null; flyerImageUrlMobileEs?: string | null; flyerImageUrlMobilePt?: string | null; fieldModes?: unknown }>;
   operationalVenue?: { name: string; slug: string } | null;
   eventSpace?: { name: string; conceptKey: string | null } | null;
 }
 
-async function getSeries(slug: string) {
-  const res = await fetch(`${BASE}/api/v1/series`, { cache: "no-store" });
+async function getSeries(slug: string, locale: Locale) {
+  const res = await fetch(`${BASE}/api/v1/series?locale=${locale}`, { cache: "no-store" });
   const json: { data?: PublicSeries[] } = await res.json();
   return (json.data ?? []).find((series) => series.slug === slug);
 }
@@ -44,7 +45,7 @@ export default async function SeriesDetailPage({ params }: Props) {
   const { locale, slug } = await params;
   const safeLocale = isValidLocale(locale) ? (locale as Locale) : "en";
   const [series, translations] = await Promise.all([
-    getSeries(slug),
+    getSeries(slug, safeLocale),
     getTranslations(safeLocale, ["common"]),
   ]);
 
@@ -68,14 +69,12 @@ export default async function SeriesDetailPage({ params }: Props) {
   const content = getSeriesContent(series.slug, safeLocale);
   const title = content?.title ?? series.title;
   const description = content?.description ?? series.description;
-  const firstSessionArtwork = series.sessions
+  const sessions = upcomingSeriesSessions(series.sessions ?? []);
+  const firstSessionArtwork = sessions
     .map((session) => sessionArtworkCandidates(session, safeLocale, series)[0])
     .find((url): url is string => Boolean(url));
-  const heroImage = seriesArtworkCandidates(series, safeLocale)[0] ?? firstSessionArtwork;
+  const heroImage = firstSessionArtwork ?? seriesArtworkCandidates(series, safeLocale)[0];
 
-  const minPrice = series.ticketTypes?.length
-    ? Math.min(...series.ticketTypes.map((ticketType) => ticketType.priceCents))
-    : null;
   const locationLabel = seriesLocationLabel(series);
 
   return (
@@ -127,13 +126,11 @@ export default async function SeriesDetailPage({ params }: Props) {
           )}
           <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "center" }}>
             <Link
-              href={localePath(safeLocale, `/series/${series.slug}/checkout`)}
+              href="#series-events"
               className="btn btn-primary btn-lg"
               style={{ background: "var(--color-primary)", border: "none" }}
             >
-              {minPrice
-                ? `${c.buyTicketsFrom} $${(minPrice / 100).toFixed(0)}`
-                : c.buyTickets}
+              {safeLocale === "en" ? "View upcoming events" : "Ver próximos eventos"}
             </Link>
             <Link
               href={localePath(safeLocale, "/series")}
@@ -149,21 +146,21 @@ export default async function SeriesDetailPage({ params }: Props) {
       {/* ── SESSIONS + TICKET TYPES ── */}
       <div className="page-container">
         <div style={{ display: "grid", gap: 48 }}>
-          <section>
+          <section id="series-events">
             <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 24 }}>
               <h2 className="section-title" style={{ margin: 0 }}>{c.sessionsHeading}</h2>
-              {series.sessions?.length > 0 && (
-                <span className="badge badge-neutral">{series.sessions.length} {c.scheduled}</span>
+              {sessions.length > 0 && (
+                <span className="badge badge-neutral">{sessions.length} {c.scheduled}</span>
               )}
             </div>
-            {(!series.sessions || series.sessions.length === 0) ? (
+            {sessions.length === 0 ? (
               <div className="empty-state">
                 <div className="empty-state-icon">📅</div>
                 <div className="empty-state-title">{c.noSessionsYet}</div>
               </div>
             ) : (
               <div className="card-grid">
-                {series.sessions.map((sess, idx) => {
+                {sessions.map((sess, idx) => {
                   const remaining = sess.capacity - sess.soldCount;
                   const pctFull = Math.round((sess.soldCount / sess.capacity) * 100);
                   const sessionTitle = getSessionTitle(sess.title || `${c.sessionLabel} ${idx + 1}`, safeLocale);
@@ -211,7 +208,7 @@ export default async function SeriesDetailPage({ params }: Props) {
                       </Link>
                       <div style={{ display: "flex", gap: 10, marginTop: 18 }}>
                         <Link href={sessionPageUrl} className="btn btn-secondary" style={{ flex: 1, textAlign: "center" }}>{c.viewEventLink}</Link>
-                        <Link href={sessionCheckoutUrl} className="btn btn-primary" style={{ flex: 1, textAlign: "center" }}>{c.buyTickets}</Link>
+                        {remaining > 0 && sess.status !== "SOLD_OUT" ? <Link href={sessionCheckoutUrl} className="btn btn-primary" style={{ flex: 1, textAlign: "center" }}>{c.buyTickets}</Link> : <span className="badge badge-danger">{c.soldOut}</span>}
                       </div>
                     </article>
                   );
@@ -220,42 +217,6 @@ export default async function SeriesDetailPage({ params }: Props) {
             )}
           </section>
 
-          {series.ticketTypes?.length > 0 && (
-            <section>
-              <h2 className="section-title">{c.ticketTypes}</h2>
-              <div className="table-wrap">
-                <table>
-                  <thead>
-                    <tr>
-                      <th>{c.ticketName}</th>
-                      <th>{c.ticketDescription}</th>
-                      <th>{c.ticketPrice}</th>
-                      <th>{c.maxPerOrder}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {series.ticketTypes.map((tt) => (
-                      <tr key={tt.id}>
-                        <td><span style={{ fontWeight: 600, fontFamily: "var(--font-heading)", fontSize: 16 }}>{getTicketTypeName(tt.name, safeLocale)}</span></td>
-                        <td className="text-secondary text-sm">{tt.description || "—"}</td>
-                        <td>
-                          <span style={{ fontFamily: "var(--font-heading)", fontSize: 18, fontWeight: 600, color: "var(--color-primary)" }}>
-                            ${(tt.priceCents / 100).toFixed(2)}
-                          </span>
-                        </td>
-                        <td className="text-secondary">{tt.maxPerOrder}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div style={{ marginTop: 24 }}>
-                <Link href={localePath(safeLocale, `/series/${series.slug}/checkout`)} className="btn btn-primary btn-lg">
-                  {c.purchaseTickets}
-                </Link>
-              </div>
-            </section>
-          )}
         </div>
       </div>
     </div>
