@@ -75,7 +75,7 @@ export async function applyWdwRelease(week: string, digest: string, actorId: str
     if (actual !== digest) fail("Records changed after preview. Preview again; nothing changed.");
     const input = inputFor(week), plan = buildManagementPlan(state, input);
     if (plan.blocked.length) fail(plan.blocked.join(" "));
-    const next = plan.nextSessions.get(event.id)!;
+    const next = plan.nextSessions.get(event.id) ?? current;
     await materializeSession(tx, plan.nextState, current, next, Object.keys(input.patch));
     const placements = Object.fromEntries(WDW_LOCALES.flatMap(locale => ["square", "portrait", "story", "card", "calendar", "ticket", "thumbnail", "host", "hero", "banner"].map(placement => [
       `artworkPlacement.${placement}.${locale}`, { mode: "override", value: `/campaigns/wdw-2027/${week}/${locale}/${placement}.webp` },
