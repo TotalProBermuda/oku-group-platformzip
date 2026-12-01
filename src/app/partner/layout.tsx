@@ -9,6 +9,7 @@ import Navbar from "@/components/Navbar";
 import PortalNav from "@/components/PortalNav";
 import PayoutSetupBanner from "@/components/account/PayoutSetupBanner";
 import type { Locale } from "@/types/i18n";
+export const metadata = { manifest: "/payout.webmanifest" };
 
 export default async function PartnerLayout({ children }: { children: React.ReactNode }) {
   const session = await getServerSession(authOptions);

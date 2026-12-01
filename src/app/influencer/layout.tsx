@@ -10,6 +10,7 @@ import PortalNav from "@/components/PortalNav";
 import PayoutSetupBanner from "@/components/account/PayoutSetupBanner";
 import ProfileCompletionBanner from "@/components/influencer/ProfileCompletionBanner";
 import type { Locale } from "@/types/i18n";
+export const metadata = { manifest: "/payout.webmanifest" };
 
 export default async function InfluencerLayout({ children }: { children: React.ReactNode }) {
   const headersList = await headers();
