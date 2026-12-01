@@ -8,7 +8,15 @@ export async function POST(request: Request) {
   try {
     const { userId, roles } = await requireSession();
     if (!roles.includes("SUPERADMIN")) return NextResponse.json({ ok: false, error: "SuperAdmin access required." }, { status: 403 });
-    if (request.headers.get("origin") !== new URL(request.url).origin) return NextResponse.json({ ok: false, error: "Same-origin request required." }, { status: 403 });
+    // Replit terminates TLS at its proxy, so request.url may use the internal
+    // service origin. Keep an exact origin allowlist rather than trusting an
+    // arbitrary forwarded host or disabling the CSRF check.
+    const allowedOrigins = new Set([
+      new URL(request.url).origin,
+      "https://www.okuhospitalitygroup.com",
+      "https://okuhospitalitygroup.com",
+    ]);
+    if (!allowedOrigins.has(request.headers.get("origin") ?? "")) return NextResponse.json({ ok: false, error: "Same-origin request required." }, { status: 403 });
     const input = z.discriminatedUnion("action", [
       z.object({ action: z.literal("preview"), week: weekSchema }).strict(),
       z.object({ action: z.literal("apply"), week: weekSchema, digest: z.string().regex(/^[a-f0-9]{64}$/) }).strict(),
