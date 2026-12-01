@@ -71,7 +71,6 @@ jobs:
           url.pathname = '/oku_payout_ci';
           appendFileSync(process.env.GITHUB_ENV, `PAYOUT_TEST_DATABASE_URL=${url}\n`);
           NODE
-          DATABASE_URL="$PAYOUT_TEST_DATABASE_URL" true
       - name: Create complete payout test schema
         run: DATABASE_URL="$PAYOUT_TEST_DATABASE_URL" npx prisma db push --skip-generate
       - name: Verify payment lifecycle with real PostgreSQL
