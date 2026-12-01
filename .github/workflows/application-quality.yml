@@ -83,7 +83,7 @@ jobs:
           for (const statement of sql.split(';').filter(s => s.includes('CHECK (') && s.includes('ADD CONSTRAINT "PayoutInstruction'))) await db.$executeRawUnsafe(statement);
           await db.$disconnect();
           NODE
-          DATABASE_URL="$PAYOUT_TEST_DATABASE_URL" npx vitest run tests/server/payouts/paymentInstructions.database.test.ts
+          DATABASE_URL="$PAYOUT_TEST_DATABASE_URL" npx vitest run tests/server/payouts/paymentInstructions.database.test.ts tests/server/notifications/payoutReminder.database.test.ts
       - name: Configure ephemeral build-only auth secret
         run: |
           node <<'NODE' >> "$GITHUB_ENV"
