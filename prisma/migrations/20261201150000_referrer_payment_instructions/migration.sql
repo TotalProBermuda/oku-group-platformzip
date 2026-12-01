@@ -76,5 +76,5 @@ ALTER TABLE "PayoutInstructionEvent" ADD CONSTRAINT "PayoutInstructionEvent_inst
 ALTER TABLE "PayoutInstruction" ADD CONSTRAINT "PayoutInstruction_positive_usd" CHECK ("amountCents" > 0 AND "currency" = 'USD');
 ALTER TABLE "PayoutInstruction" ADD CONSTRAINT "PayoutInstruction_one_source" CHECK (("batchId" IS NOT NULL)::integer + ("sourceAllocationId" IS NOT NULL)::integer = 1);
 ALTER TABLE "PayoutInstruction" ADD CONSTRAINT "PayoutInstruction_valid_status" CHECK ("status" IN ('AWAITING_APPROVAL', 'READY', 'SUBMITTED', 'SETTLED', 'FAILED'));
-ALTER TABLE "PayoutInstructionEvent" ADD CONSTRAINT "PayoutInstructionEvent_settlement_evidence" CHECK ("action" <> 'SETTLED' OR ("bankReference" IS NOT NULL AND "evidence" IS NOT NULL AND "matchedAmountCents" > 0 AND "valueDate" IS NOT NULL));
+ALTER TABLE "PayoutInstructionEvent" ADD CONSTRAINT "PayoutInstructionEvent_settlement_evidence" CHECK ("action" <> 'SETTLED' OR ("bankReference" IS NOT NULL AND "evidence" IS NOT NULL AND "matchedAmountCents" IS NOT NULL AND "matchedAmountCents" > 0 AND "valueDate" IS NOT NULL));
 
