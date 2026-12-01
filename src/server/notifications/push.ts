@@ -28,9 +28,10 @@ export async function pushConfiguration() {
   if (found) return found;
   const keys = webpush.generateVAPIDKeys();
   // Concurrent first subscriptions keep one stable key, never rotate it on boot.
-  return prisma.pushConfiguration.upsert({ where: { id: "v1" }, update: {}, create: {
+  await prisma.pushConfiguration.createMany({ skipDuplicates: true, data: [{
     id: "v1", publicKey: keys.publicKey, privateKeyEncrypted: encryptSecret(keys.privateKey),
-  } });
+  }] });
+  return prisma.pushConfiguration.findUniqueOrThrow({ where: { id: "v1" } });
 }
 
 export async function savePushSubscription(userId: string, input: unknown) {

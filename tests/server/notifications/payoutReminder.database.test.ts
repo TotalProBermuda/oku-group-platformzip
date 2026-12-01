@@ -20,7 +20,7 @@ describe.skipIf(!safe)("durable payout reminders with real PostgreSQL", () => {
     if (previousKey === undefined) delete process.env.APP_ENCRYPTION_KEY; else process.env.APP_ENCRYPTION_KEY = previousKey;
   });
   it("encrypts device credentials, retains stable VAPID keys, falls back to email, and deduplicates concurrent requests", async () => {
-    const firstKey = await pushConfiguration(); expect((await pushConfiguration()).publicKey).toBe(firstKey.publicKey);
+    const [firstKey, concurrentKey] = await Promise.all([pushConfiguration(), pushConfiguration()]); expect(concurrentKey.publicKey).toBe(firstKey.publicKey);
     expect(firstKey.privateKeyEncrypted).toContain(".");
     const subscription = { endpoint: "https://fcm.googleapis.com/ci-private-endpoint", keys: { p256dh: "A".repeat(87), auth: "B".repeat(22) } };
     await savePushSubscription(userId, subscription);

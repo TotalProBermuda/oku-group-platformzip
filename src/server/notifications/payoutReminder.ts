@@ -8,8 +8,10 @@ import { getResendClient } from "@/server/invitation/resend";
 // A crashed delivery can be retried after the lease. Email retries use the same
 // provider idempotency key; push retries collapse to the same notification tag.
 async function deliver(notificationId: string, channel: string, send: () => Promise<number>) {
-  const row = await prisma.notificationDelivery.upsert({ where: { notificationId_channel: { notificationId, channel } }, update: {}, create: { notificationId, channel } });
+  await prisma.notificationDelivery.createMany({ data: [{ notificationId, channel }], skipDuplicates: true });
+  const row = await prisma.notificationDelivery.findUniqueOrThrow({ where: { notificationId_channel: { notificationId, channel } } });
   if (row.status === "ACCEPTED") return { status: row.status, acceptedCount: row.acceptedCount };
+  if (row.attempts >= 3) return { status: row.status === "SENDING" ? "IN_PROGRESS" : "RETRY_LIMIT", acceptedCount: row.acceptedCount };
   const claimed = await prisma.notificationDelivery.updateMany({ where: { id: row.id, attempts: { lt: 3 }, OR: [{ status: { in: ["PENDING", "FAILED", "UNAVAILABLE"] } }, { status: "SENDING", updatedAt: { lt: new Date(Date.now() - 120_000) } }] }, data: { status: "SENDING", attempts: { increment: 1 } } });
   if (!claimed.count) return { status: "IN_PROGRESS", acceptedCount: 0 };
   try {
