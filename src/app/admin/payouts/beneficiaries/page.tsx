@@ -1,4 +1,5 @@
 import AdminPageShell from "@/components/admin/AdminPageShell";
+import PayoutSetupRoster from "@/components/admin/payouts/PayoutSetupRoster";
 import BeneficiariesPanel from "@/components/admin/payouts/BeneficiariesPanel";
 import { adminListProfileSummaries } from "@/server/beneficiaries/beneficiaryService";
 import { getServerSession } from "next-auth";
@@ -26,6 +27,7 @@ export default async function AdminBeneficiariesPage() {
       title="Beneficiaries"
       subtitle="OKÜ captures and approves beneficiary information for payout batches. Banesco performs the formal KYC during onboarding — these records track bank-readiness, not regulatory KYC. Document statuses are recorded manually until uploads are enabled in a later release."
     >
+      {canSeeDetail && <PayoutSetupRoster />}
       <BeneficiariesPanel initial={initial} canSeeDetail={canSeeDetail} />
     </AdminPageShell>
   );

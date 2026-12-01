@@ -1,6 +1,7 @@
 export type InvitePayoutDetails = {
   name: string;
   bankName: string;
+  bankCountry: string | null;
   accountHolderName: string;
   accountType: "CHECKING" | "SAVINGS";
   currency: string;
@@ -31,6 +32,8 @@ export function validateInvitePayoutDetails(
   const submittedName = typeof body.name === "string" ? body.name.trim() : "";
   const name = submittedName || invitedName.trim();
   const bankName = typeof body.bankName === "string" ? body.bankName.trim() : "";
+  const bankCountry = typeof body.bankCountry === "string" ? body.bankCountry.trim().toUpperCase() : null;
+  if (bankCountry && !/^[A-Z]{2}$/.test(bankCountry)) return { ok: false, error: "Enter the bank's two-letter country code." };
   const accountHolderName = typeof body.accountHolderName === "string" ? body.accountHolderName.trim() : "";
   const accountType = body.accountType === "CHECKING" || body.accountType === "SAVINGS"
     ? body.accountType
@@ -81,6 +84,7 @@ export function validateInvitePayoutDetails(
     data: {
       name,
       bankName,
+      bankCountry,
       accountHolderName,
       accountType,
       currency,

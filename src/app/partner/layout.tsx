@@ -7,6 +7,7 @@ import { getTranslations } from "@/i18n/getTranslations";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import Navbar from "@/components/Navbar";
 import PortalNav from "@/components/PortalNav";
+import PayoutSetupBanner from "@/components/account/PayoutSetupBanner";
 import type { Locale } from "@/types/i18n";
 
 export default async function PartnerLayout({ children }: { children: React.ReactNode }) {
@@ -49,6 +50,7 @@ export default async function PartnerLayout({ children }: { children: React.Reac
         }}
       />
       <PortalNav title="Partner Portal" />
+      <PayoutSetupBanner />
       <main style={{ minHeight: "70vh", background: "var(--color-bg)" }}>{children}</main>
     </LocaleProvider>
   );

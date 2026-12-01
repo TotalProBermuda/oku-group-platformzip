@@ -328,6 +328,17 @@ function DrawerBody(props: {
   const [docsLoaded, setDocsLoaded] = useState(false);
   const [sources, setSources] = useState<DocStatusSources>({});
   const [sourcesError, setSourcesError] = useState(false);
+  const [registrationReason, setRegistrationReason] = useState("");
+  const [registrationAccount, setRegistrationAccount] = useState<string | null>(null);
+  const [registrationError, setRegistrationError] = useState("");
+  async function revealForRegistration() {
+    setRegistrationAccount(null); setRegistrationError("");
+    try {
+      const r = await fetch(`/api/v1/admin/payouts/beneficiaries/${row.userId}/coordinates`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ reason: registrationReason }) });
+      const j = await r.json(); if (!r.ok) throw new Error(j.error);
+      setRegistrationAccount(j.accountNumber);
+    } catch (e) { setRegistrationError(e instanceof Error ? e.message : "Could not view account."); }
+  }
 
   async function loadSources() {
     try {
@@ -346,6 +357,7 @@ function DrawerBody(props: {
 
   useEffect(() => {
     let cancelled = false;
+    setRegistrationAccount(null); setRegistrationReason(""); setRegistrationError("");
     setDocsLoaded(false);
     setSourcesError(false);
     setSources({});
@@ -363,6 +375,7 @@ function DrawerBody(props: {
 
   const [form, setForm] = useState({
     bankName: row.bank.bankName ?? "",
+    bankCountry: row.bank.bankCountry ?? "",
     accountHolderName: row.bank.accountHolderName ?? "",
     accountType: (row.bank.accountType ?? "") as BankAccountTypeValue | "",
     currency: row.bank.currency ?? "USD",
@@ -383,6 +396,7 @@ function DrawerBody(props: {
   async function save() {
     const body: Record<string, unknown> = {
       bankName: form.bankName || null,
+      bankCountry: form.bankCountry || null,
       accountHolderName: form.accountHolderName || null,
       accountType: form.accountType || null,
       currency: form.currency || null,
@@ -427,7 +441,9 @@ function DrawerBody(props: {
       </Section>
 
       <Section title="Bank account">
+        {["OKU_APPROVED", "AWAITING_BANK_CONFIRMATION", "BANK_READY"].includes(row.status.bankReadinessStatus) && <div style={{ padding: 12, border: "1px solid #dcc", marginBottom: 16 }}><p>Register or verify this approved beneficiary in the bank portal before marking bank-ready. Viewing coordinates is audited; no transfer is initiated here.</p><label>Bank-registration purpose<input value={registrationReason} onChange={e => setRegistrationReason(e.target.value)} maxLength={300} style={inp} /></label><button disabled={registrationReason.trim().length < 10} onClick={revealForRegistration}>View account for bank registration</button>{registrationAccount && <p>Account: {registrationAccount} <button onClick={() => setRegistrationAccount(null)}>Hide</button></p>}<p role="status">{registrationError}</p></div>}
         <Field label="Bank name"><input value={form.bankName} onChange={e => set("bankName", e.target.value)} style={inp} /></Field>
+        <Field label="Receiving bank country"><input maxLength={2} value={form.bankCountry} onChange={e => set("bankCountry", e.target.value.toUpperCase())} style={inp} /></Field>
         <Field label="Account holder"><input value={form.accountHolderName} onChange={e => set("accountHolderName", e.target.value)} style={inp} /></Field>
         <Field label="Account type">
           <select value={form.accountType} onChange={e => set("accountType", e.target.value as BankAccountTypeValue | "")} style={inp}>
@@ -438,7 +454,7 @@ function DrawerBody(props: {
         </Field>
         <Field label="Currency"><input value={form.currency} onChange={e => set("currency", e.target.value)} style={inp} /></Field>
         <Field label="SWIFT/BIC"><input value={form.swiftBic} onChange={e => set("swiftBic", e.target.value)} style={inp} /></Field>
-        <Field label={`Banesco account # ${row.bank.accountLast4 ? `(currently •••• ${row.bank.accountLast4})` : "(not set)"}`}>
+        <Field label={`Receiving account # ${row.bank.accountLast4 ? `(currently •••• ${row.bank.accountLast4})` : "(not set)"}`}>
           <input
             value={form.banescoAccountNumber}
             onChange={e => set("banescoAccountNumber", e.target.value)}

@@ -55,6 +55,35 @@ jobs:
       - run: npx prisma generate
       - run: npx prisma migrate deploy
       - run: npm test -- --reporter=dot
+      # Historical migrations do not recreate every legacy platform table
+      # (notably TableSession). Keep migration validation above, and exercise
+      # new payouts against the complete approved schema in a separate DB.
+      - name: Provision isolated payout integration database
+        run: |
+          node --input-type=module <<'NODE'
+          import { PrismaClient } from '@prisma/client';
+          import { appendFileSync } from 'node:fs';
+          const url = new URL(process.env.DATABASE_URL);
+          if (url.hostname !== '127.0.0.1' || url.pathname !== '/oku_ci') throw new Error('CI database guard failed');
+          const db = new PrismaClient();
+          await db.$executeRawUnsafe('CREATE DATABASE oku_payout_ci');
+          await db.$disconnect();
+          url.pathname = '/oku_payout_ci';
+          appendFileSync(process.env.GITHUB_ENV, `PAYOUT_TEST_DATABASE_URL=${url}\n`);
+          NODE
+      - name: Create complete payout test schema
+        run: DATABASE_URL="$PAYOUT_TEST_DATABASE_URL" npx prisma db push --skip-generate
+      - name: Verify payment lifecycle with real PostgreSQL
+        run: |
+          DATABASE_URL="$PAYOUT_TEST_DATABASE_URL" node --input-type=module <<'NODE'
+          import { PrismaClient } from '@prisma/client';
+          import { readFileSync } from 'node:fs';
+          const db = new PrismaClient();
+          const sql = readFileSync('prisma/migrations/20261201150000_referrer_payment_instructions/migration.sql', 'utf8');
+          for (const statement of sql.split(';').filter(s => s.includes('CHECK (') && s.includes('ADD CONSTRAINT "PayoutInstruction'))) await db.$executeRawUnsafe(statement);
+          await db.$disconnect();
+          NODE
+          DATABASE_URL="$PAYOUT_TEST_DATABASE_URL" npx vitest run tests/server/payouts/paymentInstructions.database.test.ts
       - name: Configure ephemeral build-only auth secret
         run: |
           node <<'NODE' >> "$GITHUB_ENV"

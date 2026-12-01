@@ -7,6 +7,7 @@ import { getTranslations } from "@/i18n/getTranslations";
 import { LocaleProvider } from "@/components/i18n/LocaleProvider";
 import Navbar from "@/components/Navbar";
 import PortalNav from "@/components/PortalNav";
+import PayoutSetupBanner from "@/components/account/PayoutSetupBanner";
 import type { Locale } from "@/types/i18n";
 import { hasReferrerDashboardRole } from "@/lib/referrerDashboardRoles";
 import { hasLinkedReferrerIdentity } from "@/server/referrals/referrerDashboardAccess";
@@ -56,6 +57,7 @@ export default async function ReferrerLayout({ children }: { children: React.Rea
         }}
       />
       <PortalNav title="Referrer Dashboard" />
+      <PayoutSetupBanner />
       <main style={{ minHeight: "70vh", background: "var(--color-bg)" }}>{children}</main>
     </LocaleProvider>
   );

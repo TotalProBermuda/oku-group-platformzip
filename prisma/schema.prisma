@@ -1079,6 +1079,7 @@ model BeneficiaryProfile {
   accountType                   BankAccountType?
   currency                      String           @default("USD")
   swiftBic                      String?
+  bankCountry                   String?          @db.VarChar(2)
 
   // ── Document status flags (no uploads in P1) ──
   proofOfAddressStatus BeneficiaryDocStatus @default(MISSING)
@@ -1862,6 +1863,7 @@ model PayoutBatch {
   exportPayload   String?   @db.Text
 
   entries        LedgerEntry[]
+  payments       PayoutInstruction[]
   // Sub-commission rows for event referrers included in this batch (Step 4
   // reconciliation). These are paid by the influencer to their referrer, not
   // by OKU, but the batch tracks when they were settled so the old sub-
@@ -1869,6 +1871,57 @@ model PayoutBatch {
   subCommissions InfluencerSubCommissionLedger[] @relation("SubCommissionPayoutBatch")
 
   @@index([status])
+}
+
+// One immutable destination/amount snapshot per recipient in an approved batch.
+// Bank transfers happen outside OKÜ; settlement is recorded only with evidence.
+model PayoutInstruction {
+  id                   String @id @default(cuid())
+  batchId              String?
+  influencerId         String?
+  sourceAllocationId   String? @unique
+  sourceSnapshot       Json?
+  approvedById         String?
+  approvedAt           DateTime?
+  beneficiaryUserId    String
+  amountCents          Int
+  currency             String
+  status               String @default("READY")
+  destinationEncrypted String @db.Text
+  destinationLast4     String
+  bankName             String
+  bankCountry          String?
+  accountHolderName    String
+  beneficiaryVersion   DateTime
+  ledgerEntryIds       Json
+  createdById          String
+  submittedById        String?
+  submittedAt          DateTime?
+  settledById          String?
+  settledAt            DateTime?
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  batch                PayoutBatch? @relation(fields: [batchId], references: [id], onDelete: Restrict)
+  sourceAllocation     CommissionAllocation? @relation(fields: [sourceAllocationId], references: [id], onDelete: Restrict)
+  events               PayoutInstructionEvent[]
+  @@unique([batchId, influencerId])
+  @@index([beneficiaryUserId, createdAt])
+  @@index([status])
+}
+
+model PayoutInstructionEvent {
+  id             String @id @default(cuid())
+  instructionId  String
+  actorId        String
+  action         String
+  bankReference  String?
+  evidence       String? @db.Text
+  matchedAmountCents Int?
+  valueDate      DateTime?
+  previousDestinationEncrypted String? @db.Text
+  occurredAt     DateTime @default(now())
+  instruction    PayoutInstruction @relation(fields: [instructionId], references: [id], onDelete: Restrict)
+  @@index([instructionId, occurredAt])
 }
 
 model IRDocument {
@@ -4900,6 +4953,7 @@ model TableSession {
 
 model CommissionAllocation {
   id                     String                     @id @default(cuid())
+  payoutInstruction      PayoutInstruction?
   tableSessionId         String
   earnerType             EarnerType
   earnerRefId            String

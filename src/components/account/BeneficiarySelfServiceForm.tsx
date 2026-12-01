@@ -10,7 +10,6 @@ import BeneficiaryDocumentsUploader, {
 } from "./BeneficiaryDocumentsUploader";
 import {
   ComplianceHoldBanner,
-  MaskedSensitiveField,
   PayoutEligibilityStatus,
 } from "@/components/trust";
 
@@ -24,6 +23,7 @@ export default function BeneficiarySelfServiceForm({
   const [profile, setProfile] = useState<BeneficiaryProfileView | null>(initial);
   const [form, setForm] = useState({
     bankName: initial?.bank.bankName ?? "",
+    bankCountry: initial?.bank.bankCountry ?? "PA",
     accountHolderName: initial?.bank.accountHolderName ?? "",
     accountType: (initial?.bank.accountType ?? "") as BankAccountTypeValue | "",
     currency: initial?.bank.currency ?? "USD",
@@ -34,6 +34,8 @@ export default function BeneficiarySelfServiceForm({
   const [err, setErr] = useState<string | null>(null);
   const [ok, setOk] = useState(false);
   const [payoutAuthorization, setPayoutAuthorization] = useState(false);
+  const [accountNumber, setAccountNumber] = useState("");
+  const [confirmation, setConfirmation] = useState("");
 
   function set<K extends keyof typeof form>(k: K, v: (typeof form)[K]) {
     setForm(s => ({ ...s, [k]: v }));
@@ -58,8 +60,12 @@ export default function BeneficiarySelfServiceForm({
     }
     setBusy(true); setErr(null); setOk(false);
     try {
+      if (!profile?.bank.hasAccountNumber && !accountNumber.trim()) throw new Error("Enter your bank account number.");
+      if (accountNumber && accountNumber.trim() !== confirmation.trim()) throw new Error("Account numbers do not match.");
       await patch({
+        ...(accountNumber ? { banescoAccountNumber: accountNumber.trim() } : {}),
         bankName: form.bankName || null,
+        bankCountry: form.bankCountry,
         accountHolderName: form.accountHolderName || null,
         accountType: form.accountType || null,
         currency: form.currency || null,
@@ -68,20 +74,13 @@ export default function BeneficiarySelfServiceForm({
         payoutAuthorization: true,
       });
       setPayoutAuthorization(false);
+      setAccountNumber(""); setConfirmation("");
       setOk(true);
     } catch (error: unknown) {
       setErr(error instanceof Error ? error.message : "Failed to save bank details.");
     } finally {
       setBusy(false);
     }
-  }
-
-  async function saveAccountNumber(next: string): Promise<void> {
-    if (!payoutAuthorization) {
-      throw new Error("Confirm authorization before saving bank details.");
-    }
-    await patch({ banescoAccountNumber: next, payoutAuthorization: true });
-    setPayoutAuthorization(false);
   }
 
   const status = profile?.status.bankReadinessStatus ?? "MISSING_INFO";
@@ -112,13 +111,14 @@ export default function BeneficiarySelfServiceForm({
         finance review is required before payment.
       </div>
 
-      <Field label={`Banesco account number${last4 ? ` (currently •••• ${last4})` : ""}`}>
-        <MaskedSensitiveField
-          fieldName="Banesco account number"
-          last4={last4}
-          onSubmit={saveAccountNumber}
-          placeholder="Not yet set"
-        />
+      <Field label={`Account number${last4 ? ` (saved: •••• ${last4}; leave blank to retain)` : ""}`}>
+        <input aria-label="Account number" autoComplete="off" type="password" value={accountNumber} onChange={e => setAccountNumber(e.target.value)} style={inp} />
+      </Field>
+      <Field label="Confirm new account number">
+        <input aria-label="Confirm new account number" autoComplete="off" type="password" value={confirmation} onChange={e => setConfirmation(e.target.value)} style={inp} />
+      </Field>
+      <Field label="Receiving bank country (two-letter code)">
+        <input aria-label="Receiving bank country" maxLength={2} value={form.bankCountry} onChange={e => set("bankCountry", e.target.value.toUpperCase())} style={inp} />
       </Field>
 
       <Field label="Bank name">
@@ -135,7 +135,7 @@ export default function BeneficiarySelfServiceForm({
         </select>
       </Field>
       <Field label="Currency">
-        <input value={form.currency} onChange={e => set("currency", e.target.value)} style={inp} />
+        <input value="USD" readOnly style={inp} />
       </Field>
       <Field label="SWIFT/BIC (optional)">
         <input value={form.swiftBic} onChange={e => set("swiftBic", e.target.value)} style={inp} />
@@ -171,7 +171,7 @@ export default function BeneficiarySelfServiceForm({
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 20, gap: 16 }}>
         <div style={{ fontSize: 12, color: "#7d7269", lineHeight: 1.45 }}>
-          Your account number saves on its own, separately from these bank details.
+          All bank details save together. Standard bank transfer only; Finance confirms destination support and payment timing before release.
           {" "}
           <span style={{ color: ok ? "#0e6b3b" : "#a01a1a", fontWeight: 600 }}>
             {ok && "Saved."} {err}

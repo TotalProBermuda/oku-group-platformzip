@@ -49,6 +49,7 @@ export default function AcceptInvitePage() {
     whatsapp: "",
     preferredLanguage: "English",
     bankName: "",
+    bankCountry: "PA",
     accountHolderName: "",
     accountType: "CHECKING",
     currency: "USD",
@@ -269,6 +270,7 @@ export default function AcceptInvitePage() {
                 <label style={labelStyle}>Bank name</label>
                 <input autoComplete="organization" style={inputStyle} {...f("bankName")} placeholder="Name of your bank" />
               </div>
+              <div style={{ marginBottom: 18 }}><label style={labelStyle}>Receiving bank country (two-letter code)</label><input maxLength={2} style={inputStyle} {...f("bankCountry")} placeholder="PA" /></div>
               <div style={{ marginBottom: 18 }}>
                 <label style={labelStyle}>Account holder name</label>
                 <input autoComplete="name" style={inputStyle} {...f("accountHolderName")} placeholder="Exactly as registered with your bank" />
