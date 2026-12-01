@@ -12,12 +12,12 @@ describe.skipIf(!safe)("real PostgreSQL payout lifecycle", () => {
   const previousKey = process.env.APP_ENCRYPTION_KEY;
   beforeAll(async () => {
     process.env.APP_ENCRYPTION_KEY = randomBytes(32).toString("base64");
-    const user = await prisma.user.create({ data: { email: `${prefix}@oku.demo`, name: "CI payout recipient" } }); userId = user.id;
-    const venue = await prisma.venue.create({ data: { name: "CI payout venue", slug: prefix } }); venueId = venue.id;
-    const table = await prisma.tableSession.create({ data: { venueId } }); tableId = table.id;
-    const actor = await prisma.referralActor.create({ data: { userId, actorType: "TOUR_GUIDE", displayName: "CI payout recipient" } });
-    const rule = await prisma.commissionRule.create({ data: { scopeType: "REFERRER_ACTOR", scopeId: actor.id, percentageBps: 500 } }); ruleId = rule.id;
-    const allocation = await prisma.commissionAllocation.create({ data: { tableSessionId: tableId, earnerType: "REFERRER", earnerRefId: actor.id, status: "APPROVED", amountCents: 4500, ruleVersionId: ruleId, commissionRuleSnapshot: { ruleId, version: 1 } } }); allocationId = allocation.id;
+    const user = await prisma.user.create({ data: { email: `${prefix}@oku.demo`, name: "CI payout recipient" }, select: { id: true } }); userId = user.id;
+    const venue = await prisma.venue.create({ data: { name: "CI payout venue", slug: prefix }, select: { id: true } }); venueId = venue.id;
+    const table = await prisma.tableSession.create({ data: { venueId }, select: { id: true } }); tableId = table.id;
+    const actor = await prisma.referralActor.create({ data: { userId, actorType: "TOUR_GUIDE", displayName: "CI payout recipient" }, select: { id: true } });
+    const rule = await prisma.commissionRule.create({ data: { scopeType: "REFERRER_ACTOR", scopeId: actor.id, percentageBps: 500 }, select: { id: true } }); ruleId = rule.id;
+    const allocation = await prisma.commissionAllocation.create({ data: { tableSessionId: tableId, earnerType: "REFERRER", earnerRefId: actor.id, status: "APPROVED", amountCents: 4500, ruleVersionId: ruleId, commissionRuleSnapshot: { ruleId, version: 1 } }, select: { id: true } }); allocationId = allocation.id;
     await upsertOwnProfile(userId, { bankName: "CI Bank", bankCountry: "PA", accountHolderName: "CI payout recipient", accountType: "CHECKING", currency: "USD", banescoAccountNumber: "000012345678", payoutAuthorization: true });
   });
   afterAll(async () => {
