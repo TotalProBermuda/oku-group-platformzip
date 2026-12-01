@@ -131,7 +131,7 @@ export async function paymentAction(id: string, actorId: string, action: "reprep
         const submission = await tx.payoutInstructionEvent.findFirst({ where: { instructionId: id, action: "SUBMITTED" }, orderBy: { occurredAt: "desc" } });
         if (!submission || submission.bankReference !== bankReference.trim()) throw new Error("Settlement must match the recorded submission's bank reference.");
         // Serialize duplicate-reference checks across recipients.
-        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${bankReference.trim()}))`;
+        await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${bankReference.trim()}))::text`;
         const duplicate = await tx.payoutInstructionEvent.findFirst({ where: { action: "SETTLED", bankReference: bankReference.trim(), instructionId: { not: id } } });
         if (duplicate) throw new Error("This bank settlement reference is already recorded for another payment.");
       }
