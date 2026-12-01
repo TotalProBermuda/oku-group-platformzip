@@ -5,6 +5,7 @@ import { listOwnDocuments } from "@/server/beneficiaries/beneficiaryDocumentServ
 import BeneficiarySelfServiceForm from "@/components/account/BeneficiarySelfServiceForm";
 import { PrivacyNoticePanel } from "@/components/trust";
 import Link from "next/link";
+import PushNotificationSetup from "@/components/account/PushNotificationSetup";
 
 export const dynamic = "force-dynamic";
 
@@ -28,8 +29,10 @@ export default async function MyBeneficiaryPage() {
           Your account number is encrypted and only the last 4 digits are ever
           shown back to you.
         </p>
+        <p><strong>Payout onboarding:</strong> 1. Add your receiving bank below. 2. Finance reviews it. 3. Track approved payments in your payment history. Device reminders are optional and do not affect eligibility.</p>
       </div>
       <BeneficiarySelfServiceForm initial={profile} initialDocuments={documents} />
+      <PushNotificationSetup />
       <div style={{ marginTop: 20 }}>
         <PrivacyNoticePanel surface="beneficiary" />
       </div>

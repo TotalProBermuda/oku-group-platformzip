@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import PushNotificationSetup from "./PushNotificationSetup";
 
 export default function PayoutSetupBanner() {
   const [state, setState] = useState<string | null>(null);
@@ -13,5 +14,6 @@ export default function PayoutSetupBanner() {
     <strong>{state === "BANK_READY" ? "Payout account ready" : state === "MISSING_INFO" ? "Complete your payout setup" : "Your payout account"}</strong>
     <p style={{ margin: "6px 0" }}>{state === "MISSING_INFO" ? "Add your bank details securely so Finance can prepare your commission payments. Your referrals remain attributed while setup is incomplete." : state === "BANK_READY" ? "View your masked bank account and payment history." : `Status: ${state?.replaceAll("_", " ").toLowerCase() ?? "checking…"}. Review your details and next steps in payout setup.`}</p>
     <Link href="/my/beneficiary">{state === "MISSING_INFO" ? "Complete payout setup →" : "Manage payout account →"}</Link>{" · "}<Link href="/my/payments">Payment history →</Link>
+    {state === "MISSING_INFO" && <PushNotificationSetup />}
   </aside>;
 }

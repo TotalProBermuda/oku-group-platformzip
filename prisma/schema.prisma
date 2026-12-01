@@ -613,6 +613,7 @@ model User {
   tickets      Ticket[]
   IRAccessLog  IRAccessLog[]
   Notification Notification[]
+  pushSubscriptions PushSubscription[]
   waitlists    ExperienceWaitlist[]
   newsletters  NewsletterSubscription[]
   checkins     ExperienceCheckin[]      @relation("CheckedInBy")
@@ -2046,8 +2047,42 @@ model Notification {
   createdAt DateTime  @default(now())
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  deliveries NotificationDelivery[]
 
   @@index([userId, createdAt])
+}
+
+// Server-only VAPID signing key, encrypted using the existing application key.
+model PushConfiguration {
+  id String @id
+  publicKey String
+  privateKeyEncrypted String @db.Text
+  createdAt DateTime @default(now())
+}
+
+model PushSubscription {
+  id String @id @default(cuid())
+  userId String
+  endpointHash String @unique
+  subscriptionEncrypted String @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId])
+}
+
+model NotificationDelivery {
+  id String @id @default(cuid())
+  notificationId String
+  channel String
+  status String @default("PENDING")
+  attempts Int @default(0)
+  acceptedCount Int @default(0)
+  updatedAt DateTime @updatedAt
+  createdAt DateTime @default(now())
+  notification Notification @relation(fields: [notificationId], references: [id], onDelete: Cascade)
+  @@unique([notificationId, channel])
+  @@index([status, updatedAt])
 }
 
 model AuditLog {
