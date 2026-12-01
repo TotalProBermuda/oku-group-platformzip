@@ -85,7 +85,7 @@ export default async function EventMenusSection({
                       {(section.items ?? []).filter((it: MenuItem) => it.isAvailable !== false).map((item: MenuItem, iIdx: number) => (
                         <div key={item.id ?? iIdx} style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: 16, paddingBottom: 8, borderBottom: "1px dotted #ece6df" }}>
                           <div style={{ display: "flex", alignItems: "flex-start", gap: 12, flex: 1, minWidth: 0 }}>
-                            {safeMediaUrl(item.imageUrl) ? <div role="img" aria-label={pickLocalized(item.name, locale)} style={{ width: 68, height: 76, flex: "0 0 68px", borderRadius: 8, backgroundColor: "#f4eee8", backgroundImage: `url("${safeMediaUrl(item.imageUrl)?.replace(/["\\\\]/g, "")}")`, backgroundSize: "cover", backgroundPosition: "center" }} /> : null}
+                            {safeMediaUrl(item.imageUrl) ? <div role="img" aria-label={pickLocalized(item.name, locale)} style={{ width: 88, height: 144, flex: "0 0 88px", borderRadius: 8, backgroundColor: "#f4eee8", backgroundImage: `url("${safeMediaUrl(item.imageUrl)?.replace(/["\\\\]/g, "")}")`, backgroundSize: "contain", backgroundRepeat: "no-repeat", backgroundPosition: "center" }} /> : null}
                             <div style={{ minWidth: 0 }}>
                               <div style={{ fontSize: 14, fontWeight: 600, color: "#1a1614" }}>
                                 {pickLocalized(item.name, locale)}

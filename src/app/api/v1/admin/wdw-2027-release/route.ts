@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod/v3";
 import { requireSession } from "@/server/auth/session";
-import { previewWdwRelease, applyWdwRelease } from "@/server/series/wdw2027Release";
+import { previewWdwRelease, applyWdwRelease, previewWdwMedia, applyWdwMedia } from "@/server/series/wdw2027Release";
 
 const weekSchema = z.enum(["W02", "W03", "W04", "W05", "W06", "W07", "W08"]);
 export async function POST(request: Request) {
@@ -20,8 +20,13 @@ export async function POST(request: Request) {
     const input = z.discriminatedUnion("action", [
       z.object({ action: z.literal("preview"), week: weekSchema }).strict(),
       z.object({ action: z.literal("apply"), week: weekSchema, digest: z.string().regex(/^[a-f0-9]{64}$/) }).strict(),
+      z.object({ action: z.literal("preview-media"), week: weekSchema }).strict(),
+      z.object({ action: z.literal("apply-media"), week: weekSchema, digest: z.string().regex(/^[a-f0-9]{64}$/) }).strict(),
     ]).parse(await request.json());
-    const data = input.action === "preview" ? await previewWdwRelease(input.week) : await applyWdwRelease(input.week, input.digest, userId);
+    const data = input.action === "preview" ? await previewWdwRelease(input.week)
+      : input.action === "apply" ? await applyWdwRelease(input.week, input.digest, userId)
+      : input.action === "preview-media" ? await previewWdwMedia(input.week)
+      : await applyWdwMedia(input.week, input.digest, userId);
     return NextResponse.json({ ok: true, data });
   } catch (error) {
     const status = error instanceof z.ZodError ? 400 : error && typeof error === "object" && "status" in error && typeof error.status === "number" ? error.status : 500;

@@ -1,0 +1,190 @@
+[
+  {
+    "wineKey": "maltus",
+    "sourceFile": "p03-X20.png",
+    "cataloguePage": 3,
+    "outputFile": "maltus.png",
+    "sha256": "43e3b8d0e29f15d435bb80cc7a647a1fce58cba67e2705f9d03dddb174f4558e",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original embedded RGBA, no generated label; original visible vintage retained without asserting event vintage",
+    "status": "Visually matched against catalogue label"
+  },
+  {
+    "wineKey": "guiraud",
+    "sourceFile": "p08-X20.png",
+    "cataloguePage": 8,
+    "outputFile": "guiraud.png",
+    "sha256": "d67c0f6fbdf7d6e52ce748d64e08aca8ca651ba82d36b507a6baa456fa0cf0c5",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original embedded RGBA, no generated label; original visible vintage retained without asserting event vintage",
+    "status": "Visually matched against catalogue label"
+  },
+  {
+    "wineKey": "gossetReserve",
+    "sourceFile": "p15-X16.png",
+    "cataloguePage": 15,
+    "outputFile": "gossetReserve.png",
+    "sha256": "042c286d1674f86c5a167e044cfdcd9aa15044bb7f6cd3a9ee158bf94360c591",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original embedded RGBA, no generated label; original visible vintage retained without asserting event vintage",
+    "status": "Visually matched against catalogue label"
+  },
+  {
+    "wineKey": "chablis",
+    "sourceFile": "p10-X15.png",
+    "cataloguePage": 10,
+    "outputFile": "chablis.png",
+    "sha256": "318a59d9b737076a531dea068b4a1ff05ec2a17c93f44cc1ba05bd596eec57aa",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original embedded RGBA, no generated label; original visible vintage retained without asserting event vintage",
+    "status": "Visually matched against catalogue label"
+  },
+  {
+    "wineKey": "petitChablis",
+    "sourceFile": "p10-X13.png",
+    "cataloguePage": 10,
+    "outputFile": "petitChablis.png",
+    "sha256": "a4f677a20b8428a327930139ecbe12ae1df86597ab6a6a8158e1cf12db54b5b7",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original embedded RGBA, no generated label; original visible vintage retained without asserting event vintage",
+    "status": "Visually matched against catalogue label"
+  },
+  {
+    "wineKey": "epineuil",
+    "sourceFile": "p05-X8.png",
+    "cataloguePage": 5,
+    "outputFile": "epineuil.png",
+    "sha256": "7c83db0332f51aade1fc1c91bf8e71ed017adb34a5da6a343323ff527c7a6695",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original embedded RGBA, no generated label; original visible vintage retained without asserting event vintage",
+    "status": "Visually matched against catalogue label"
+  },
+  {
+    "wineKey": "gossetBlanc",
+    "sourceFile": "p15-X13.png",
+    "cataloguePage": 15,
+    "outputFile": "gossetBlanc.png",
+    "sha256": "23602c1948dec6e32feff2cec6670f9f3ac1eb097d7e2de394ce25e999130b80",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original embedded RGBA, no generated label; original visible vintage retained without asserting event vintage",
+    "status": "Visually matched against catalogue label"
+  },
+  {
+    "wineKey": "pouilly",
+    "sourceFile": "p11-X16.png",
+    "cataloguePage": 11,
+    "outputFile": "pouilly.png",
+    "sha256": "ecb02792f401e62807558888af0ade6508777b0d390b66dd69164c7962087d79",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original embedded RGBA, no generated label; original visible vintage retained without asserting event vintage",
+    "status": "Visually matched against catalogue label"
+  },
+  {
+    "wineKey": "sancerreBlanc",
+    "sourceFile": "p11-X18.png",
+    "cataloguePage": 11,
+    "outputFile": "sancerreBlanc.png",
+    "sha256": "e7c13c2c121c51be51ac45a417d044a56ac182f6e010c6fc58a2e020f8dd224c",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original embedded RGBA, no generated label; original visible vintage retained without asserting event vintage",
+    "status": "Visually matched against catalogue label"
+  },
+  {
+    "wineKey": "sancerreRouge",
+    "sourceFile": "p06-X22.png",
+    "cataloguePage": 6,
+    "outputFile": "sancerreRouge.png",
+    "sha256": "4bbdb15e2f65dc446c776a78acbbc4de942fc383882583dbcce0004cf3649c00",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original embedded RGBA, no generated label; original visible vintage retained without asserting event vintage",
+    "status": "Visually matched against catalogue label"
+  },
+  {
+    "wineKey": "bandolRed",
+    "sourceFile": "p06-X12.png",
+    "cataloguePage": 6,
+    "outputFile": "bandolRed.png",
+    "sha256": "3bd669395f49fdee945635f2dd99ea17ad4abdffcf70e0bbb6fd94b647361be9",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original embedded RGBA, no generated label; original visible vintage retained without asserting event vintage",
+    "status": "Visually matched against catalogue label"
+  },
+  {
+    "wineKey": "jazz",
+    "sourceFile": "p04-X5.png",
+    "cataloguePage": 4,
+    "outputFile": "jazz.svg",
+    "sha256": "9b7a170813b10155ebec8b836a094a79afa276fa1ce5170d2cf1bbefe5bc6221",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original catalogue bitmap inside a vector silhouette clip, excluding disconnected background remnants; no label generation.",
+    "status": "Bottle identity verified; vector edge review pending"
+  },
+  {
+    "wineKey": "gautoul",
+    "sourceFile": "p04-X8.png",
+    "cataloguePage": 4,
+    "outputFile": "gautoul.svg",
+    "sha256": "c3448a1e59bb3c35cc73e6677264b7b3473fc133fb3088baf1186970bdcbd9af",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original catalogue bitmap inside a vector silhouette clip, excluding disconnected background remnants; no label generation.",
+    "status": "Bottle identity verified; vector edge review pending"
+  },
+  {
+    "wineKey": "monsieur",
+    "sourceFile": "p05-X18.png",
+    "cataloguePage": 5,
+    "outputFile": "monsieur.png",
+    "sha256": "a02f1ba3890360bc2360ff446ce05aa26e38b6302faeb0abf70dffe33e4f5c49",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original embedded RGBA, no generated label; original visible vintage retained without asserting event vintage",
+    "status": "Visually matched against catalogue label"
+  },
+  {
+    "wineKey": "caparacon",
+    "sourceFile": "p06-X5.png",
+    "cataloguePage": 6,
+    "outputFile": "caparacon.png",
+    "sha256": "94d31e2601eadeac4489dd94db9269bdd27743c29c6cc86295fed557f3b5928b",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original embedded RGBA, no generated label; original visible vintage retained without asserting event vintage",
+    "status": "Visually matched against catalogue label"
+  },
+  {
+    "wineKey": "grandeLande",
+    "sourceFile": "p03-X8.png",
+    "cataloguePage": 3,
+    "outputFile": "grandeLande.png",
+    "sha256": "96f09b6a41e9c955b2ff511caf78ea8d90c7482ab03e00c95aea6e92eed519fa",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original embedded RGBA, no generated label; original visible vintage retained without asserting event vintage",
+    "status": "Visually matched against catalogue label"
+  },
+  {
+    "wineKey": "bandolRose",
+    "sourceFile": "p13-X20.png",
+    "cataloguePage": 13,
+    "outputFile": "bandolRose.png",
+    "sha256": "c8f36e4370e32bdbb2eee571619ae1d45e440903568a9281507b7b0b674d35af",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original embedded RGBA, no generated label; original visible vintage retained without asserting event vintage",
+    "status": "Visually matched against catalogue label"
+  },
+  {
+    "wineKey": "bbRose",
+    "sourceFile": "p13-X5.png",
+    "cataloguePage": 13,
+    "outputFile": "bbRose.png",
+    "sha256": "7d467152a69cb0391826eccfcf6eace8f09575b7ebe7667eee20dfb93fb0b899",
+    "permission": "User confirmed catalogue photo reuse for OKÜ website/social on 2026-12-01",
+    "method": "Original embedded RGBA, no generated label; original visible vintage retained without asserting event vintage",
+    "status": "Visually matched against catalogue label"
+  },
+  {
+    "wineKey": "callacPrestige",
+    "sourceFile": "p03-X5.png",
+    "cataloguePage": 3,
+    "outputFile": "callacPrestige.svg",
+    "permission": "User confirmed catalogue reuse, 2026-12-01",
+    "method": "Original transparent bottle embedded unchanged in an SVG rotation wrapper; label visibly reads Prestige Graves 2021"
+  }
+]

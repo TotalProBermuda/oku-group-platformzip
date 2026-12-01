@@ -7,7 +7,8 @@ vi.mock("@/server/series/sessionManagement", () => ({
   buildManagementPlan: vi.fn(() => ({ blocked: [], warnings: [], nextState: mock.state, nextSessions: new Map() })),
   materializeSession: mock.materialize,
 }));
-import { previewWdwRelease, applyWdwRelease } from "@/server/series/wdw2027Release";
+import { previewWdwRelease, applyWdwRelease, previewWdwMedia, applyWdwMedia } from "@/server/series/wdw2027Release";
+import { WDW_PROGRAMME, WDW_WINES } from "@/data/wdw2027";
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -17,9 +18,37 @@ beforeEach(() => {
     sessions: [{ id: "cmvaxlw5o000221rdoe2uixur", title: "Discover Bordeaux", startsAt: new Date("2026-11-04T23:00:00Z"), endsAt: new Date("2026-11-05T02:00:00Z"), soldCount: 0, tickets: [], Order: [], ticketPrices: [] }],
   };
   mock.transaction.mockImplementation(async operation => operation({ $queryRaw: mock.raw,
-    menuItemRecord: { findMany: async () => mock.items }, sessionMenuLink: { findMany: async () => mock.links, upsert: mock.write },
+    menuItemRecord: { findMany: async () => mock.items, update: mock.write }, sessionMenuLink: { findMany: async () => mock.links, upsert: mock.write },
     session: { update: mock.write }, auditLog: { create: mock.write }, venueMenuRecord: { create: mock.write },
   }));
+});
+
+describe("content-only wine enrichment", () => {
+  function existingBordeaux() {
+    mock.items = WDW_PROGRAMME[0].wines.map(key => ({ id: `wdw-wine-item-${key}`, name: { en: WDW_WINES[key][0] }, producerName: WDW_WINES[key][1], imageUrl: null, description: null }));
+  }
+  it("rejects an incomplete or mismatched canonical wine set without writes", async () => {
+    await expect(previewWdwMedia("W02")).rejects.toThrow("canonical wine identity");
+    expect(mock.write).not.toHaveBeenCalled();
+  });
+  it("rejects a stale media preview without writes", async () => {
+    existingBordeaux();
+    const preview = await previewWdwMedia("W02");
+    (mock.items[0] as { imageUrl: string | null }).imageUrl = "/changed.png";
+    await expect(applyWdwMedia("W02", preview.digest, "admin")).rejects.toThrow("changed after preview");
+    expect(mock.write).not.toHaveBeenCalled();
+  });
+  it("enriches already-booked wines without materializing or changing sessions", async () => {
+    existingBordeaux();
+    (mock.state.sessions as Array<Record<string, unknown>>)[0].tickets = [{ id: "paid-ticket" }];
+    const preview = await previewWdwMedia("W02");
+    expect(preview.wines).toHaveLength(4);
+    await expect(applyWdwMedia("W02", preview.digest, "admin")).resolves.toMatchObject({ wineCount: 4, mediaApplied: true });
+    expect(mock.materialize).not.toHaveBeenCalled();
+    expect(mock.raw).not.toHaveBeenCalled();
+    const writes = mock.write.mock.calls.slice(0, 4).map(call => call[0].data);
+    expect(writes.every(data => Object.keys(data).sort().join(",") === "description,imageUrl")).toBe(true);
+  });
 });
 describe("programme release preflight", () => {
   it("refuses to reschedule W01", async () => {

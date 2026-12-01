@@ -6,6 +6,7 @@ import { loadSessionState } from "./sessionState";
 import { buildManagementPlan, materializeSession } from "./sessionManagement";
 import type { ManagementInput } from "./sessionFields";
 import { sessionProductEnabled } from "@/server/commerce/sessionProducts";
+import { WDW_WINE_MEDIA, wdwWineImage } from "@/data/wdwWineMedia";
 
 const hash = (value: unknown) => createHash("sha256").update(JSON.stringify(value)).digest("hex");
 const json = (value: unknown) => JSON.parse(JSON.stringify(value)) as Prisma.InputJsonValue;
@@ -99,4 +100,36 @@ export async function applyWdwRelease(week: string, digest: string, actorId: str
     await tx.auditLog.create({ data: { actorId, action: "wdw2027.programme.released", metadata: json({ week, digest, before: current, after: next, wineKeys: event.wines, release: "wdw-2027-v1" }) } });
     return { week, sessionId: event.id, startsAt: next.startsAt, endsAt: next.endsAt, wineCount: wines.length };
   }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 30000 });
+}
+
+async function mediaBaseline(tx: Prisma.TransactionClient, week: string) {
+  const event = programme(week);
+  const items = await tx.menuItemRecord.findMany({ where: { id: { in: event.wines.map(key => `wdw-wine-item-${key}`) } }, orderBy: { id: "asc" } });
+  for (const key of event.wines) {
+    const item = items.find(row => row.id === `wdw-wine-item-${key}`);
+    const [name, producer] = WDW_WINES[key];
+    if (!item || norm(text(item.name)) !== norm(name) || norm(item.producerName ?? "") !== norm(producer)) fail(`Review canonical wine identity before adding imagery: ${name}. Nothing changed.`);
+  }
+  return { event, items, digest: hash({ week, items, media: event.wines.map(key => WDW_WINE_MEDIA[key]) }) };
+}
+
+/** Content-only enrichment never changes schedules, inventory, prices or orders. */
+export async function previewWdwMedia(week: string) {
+  return prisma.$transaction(async tx => {
+    const { event, items, digest } = await mediaBaseline(tx, week);
+    return { week, digest, wines: event.wines.map(key => ({ name: WDW_WINES[key][0], image: wdwWineImage(key), context: WDW_WINE_MEDIA[key].context, before: items.find(item => item.id === `wdw-wine-item-${key}`)?.imageUrl })) };
+  });
+}
+
+export async function applyWdwMedia(week: string, digest: string, actorId: string) {
+  return prisma.$transaction(async tx => {
+    const { event, items, digest: actual } = await mediaBaseline(tx, week);
+    if (actual !== digest) fail("Wine records changed after preview. Preview again; nothing changed.");
+    for (const key of event.wines) {
+      const context = WDW_WINE_MEDIA[key].context;
+      await tx.menuItemRecord.update({ where: { id: `wdw-wine-item-${key}` }, data: { imageUrl: wdwWineImage(key), description: { en: context[0], es: context[1], pt: context[2] } } });
+    }
+    await tx.auditLog.create({ data: { actorId, action: "wdw2027.wine-media.applied", metadata: json({ week, digest, before: items.map(item => ({ id: item.id, imageUrl: item.imageUrl, description: item.description })), wineKeys: event.wines, permission: "User confirmed catalogue reuse for website/social, 2026-12-01" }) } });
+    return { week, wineCount: event.wines.length, mediaApplied: true };
+  }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 20000 });
 }

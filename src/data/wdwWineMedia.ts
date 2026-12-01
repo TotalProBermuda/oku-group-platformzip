@@ -1,0 +1,24 @@
+/** Catalogue bottle originals, reused with OKÜ's confirmed permission. No inferred vintages. */
+export const WDW_WINE_MEDIA = {
+  callacPrestige: { file: "callacPrestige.svg", context: ["A red Graves from Château de Callac, vintage 2021.", "Un Graves tinto de Château de Callac, cosecha 2021.", "Um Graves tinto de Château de Callac, safra 2021."] },
+  maltus: { file: "maltus.png", context: ["Lalande-de-Pomerol from Vignobles Lassagne.", "Lalande-de-Pomerol de Vignobles Lassagne.", "Lalande-de-Pomerol de Vignobles Lassagne."] },
+  guiraud: { file: "guiraud.png", context: ["A dry Bordeaux white from Château Guiraud, made with Sauvignon Blanc and Sémillon.", "Un blanco seco de Burdeos de Château Guiraud, elaborado con Sauvignon Blanc y Sémillon.", "Um branco seco de Bordeaux de Château Guiraud, elaborado com Sauvignon Blanc e Sémillon."] },
+  gossetReserve: { file: "gossetReserve.png", context: ["Gosset’s Grande Réserve Brut brings together Chardonnay, Pinot Noir and Meunier.", "Grande Réserve Brut de Gosset reúne Chardonnay, Pinot Noir y Meunier.", "Grande Réserve Brut de Gosset reúne Chardonnay, Pinot Noir e Meunier."] },
+  chablis: { file: "chablis.png", context: ["Chardonnay from Chablis, Burgundy, by Courtault Michelet.", "Chardonnay de Chablis, Borgoña, de Courtault Michelet.", "Chardonnay de Chablis, Borgonha, de Courtault Michelet."] },
+  petitChablis: { file: "petitChablis.png", context: ["Petit Chablis Chardonnay from Courtault Michelet in Burgundy.", "Petit Chablis Chardonnay de Courtault Michelet, en Borgoña.", "Petit Chablis Chardonnay de Courtault Michelet, na Borgonha."] },
+  epineuil: { file: "epineuil.png", context: ["Bourgogne Épineuil Pinot Noir from Courtault Michelet.", "Bourgogne Épineuil Pinot Noir de Courtault Michelet.", "Bourgogne Épineuil Pinot Noir de Courtault Michelet."] },
+  gossetBlanc: { file: "gossetBlanc.png", context: ["A Blanc de Blancs Brut Champagne from Gosset, made with Chardonnay.", "Un Champagne Blanc de Blancs Brut de Gosset, elaborado con Chardonnay.", "Um Champagne Blanc de Blancs Brut de Gosset, elaborado com Chardonnay."] },
+  pouilly: { file: "pouilly.png", context: ["Pouilly-Fumé Sauvignon Blanc from Domaine Tinel-Blondelet in the Loire Valley.", "Pouilly-Fumé Sauvignon Blanc de Domaine Tinel-Blondelet, en el Valle del Loira.", "Pouilly-Fumé Sauvignon Blanc de Domaine Tinel-Blondelet, no Vale do Loire."] },
+  sancerreBlanc: { file: "sancerreBlanc.png", context: ["Frétoy Sancerre Blanc: Sauvignon Blanc from Domaine Tinel-Blondelet.", "Frétoy Sancerre Blanc: Sauvignon Blanc de Domaine Tinel-Blondelet.", "Frétoy Sancerre Blanc: Sauvignon Blanc de Domaine Tinel-Blondelet."] },
+  sancerreRouge: { file: "sancerreRouge.png", context: ["Frétoy Sancerre Rouge: Pinot Noir from Domaine Tinel-Blondelet.", "Frétoy Sancerre Rouge: Pinot Noir de Domaine Tinel-Blondelet.", "Frétoy Sancerre Rouge: Pinot Noir de Domaine Tinel-Blondelet."] },
+  bandolRed: { file: "bandolRed.png", context: ["Fontanieu Bandol red from Famille Ravoire, in Provence.", "Fontanieu Bandol tinto de Famille Ravoire, en Provenza.", "Fontanieu Bandol tinto de Famille Ravoire, na Provence."] },
+  jazz: { file: "jazz.svg", context: ["Je Jazz from Château Gautoul in Cahors, a blend featuring Malbec.", "Je Jazz de Château Gautoul, en Cahors, un ensamblaje con Malbec.", "Je Jazz de Château Gautoul, em Cahors, um corte com Malbec."] },
+  gautoul: { file: "gautoul.svg", context: ["Cuvée Gautoul Malbec from Château Gautoul in Cahors.", "Cuvée Gautoul Malbec de Château Gautoul, en Cahors.", "Cuvée Gautoul Malbec de Château Gautoul, em Cahors."] },
+  monsieur: { file: "monsieur.png", context: ["Monsieur N. Grenache–Syrah from Maison François-Xavier Nicolas.", "Monsieur N. Grenache–Syrah de Maison François-Xavier Nicolas.", "Monsieur N. Grenache–Syrah de Maison François-Xavier Nicolas."] },
+  caparacon: { file: "caparacon.png", context: ["Caparaçon Châteauneuf-du-Pape red from the Ravoire family’s Rhône selection.", "Caparaçon Châteauneuf-du-Pape tinto de la selección del Ródano de la familia Ravoire.", "Caparaçon Châteauneuf-du-Pape tinto da seleção do Rhône da família Ravoire."] },
+  grandeLande: { file: "grandeLande.png", context: ["Grande Lande 2022 from Château de Callac.", "Grande Lande 2022 de Château de Callac.", "Grande Lande 2022 de Château de Callac."] },
+  bandolRose: { file: "bandolRose.png", context: ["Bandol Rosé from Famille Ravoire in Provence.", "Bandol Rosé de Famille Ravoire, en Provenza.", "Bandol Rosé de Famille Ravoire, na Provence."] },
+  bbRose: { file: "bbRose.png", context: ["BB Rosé Brigitte Bardot from Famille Ravoire, labelled Méditerranée.", "BB Rosé Brigitte Bardot de Famille Ravoire, con denominación Méditerranée.", "BB Rosé Brigitte Bardot de Famille Ravoire, com denominação Méditerranée."] },
+} as const;
+
+export const wdwWineImage = (key: keyof typeof WDW_WINE_MEDIA) => `/campaigns/wdw-2027/wines/${WDW_WINE_MEDIA[key].file}`;
