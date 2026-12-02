@@ -1,4 +1,6 @@
+"use client";
 import { AlertStrip } from "@/components/ui/dashboard/AlertStrip";
+import { usePayoutCopy } from "@/i18n/usePayoutCopy";
 import { BeneficiaryStatusPill, type BeneficiaryStatusValue } from "./BeneficiaryStatusPill";
 import {
   deriveEligibilityDisplay,
@@ -18,10 +20,14 @@ export interface PayoutEligibilityStatusProps {
 export function PayoutEligibilityStatus({
   result,
   whyBlockedHref,
-  whyBlockedLabel = "Why is this blocked?",
+  whyBlockedLabel,
   layout = "inline",
 }: PayoutEligibilityStatusProps) {
   const display = deriveEligibilityDisplay(result);
+  const { p } = usePayoutCopy();
+  const label = p(result.ready ? "eligible" : result.status === "ON_HOLD" ? "onHold" : "blocked");
+  const reason = display.primaryReason;
+  const primaryReason = !reason ? null : reason === "Not yet eligible" ? p("notEligible") : reason === "Beneficiary profile missing" ? p("missingProfile") : reason === "Beneficiary rejected by OKÜ" ? p("rejectedProfile") : reason.startsWith("Bank readiness incomplete (") ? p("readinessIncomplete", {status: p(`status.${result.status as BeneficiaryStatusValue}`)}) : reason === "Compliance hold" ? p("complianceHold") : reason.startsWith("Compliance hold: ") ? p("holdReason", {reason: reason.slice(17)}) : reason;
   const pillStatus = (result.status as BeneficiaryStatusValue) || "MISSING_INFO";
 
   const direction = layout === "stacked" ? "column" : "row";
@@ -43,11 +49,11 @@ export function PayoutEligibilityStatus({
       >
         <BeneficiaryStatusPill status={pillStatus} />
         <span style={{ fontSize: 14, color: "#1a1614", fontWeight: 600 }}>
-          {display.label}
+          {label}
         </span>
-        {display.primaryReason && (
+        {primaryReason && (
           <span style={{ fontSize: 13, color: "#6b7280" }}>
-            — {display.primaryReason}
+            — {primaryReason}
           </span>
         )}
       </div>
@@ -57,7 +63,7 @@ export function PayoutEligibilityStatus({
             href={whyBlockedHref}
             style={{ color: "inherit", fontWeight: 600, textDecoration: "underline" }}
           >
-            {whyBlockedLabel}
+            {whyBlockedLabel ?? p("whyBlocked")}
           </a>
         </AlertStrip>
       )}

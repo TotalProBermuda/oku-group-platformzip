@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePayoutCopy, type PayoutCopyKey } from "@/i18n/usePayoutCopy";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Reusable beneficiary-document uploader. Used by both the self-service form
@@ -31,14 +32,6 @@ export type DocumentView = {
   scanStatus: "PENDING" | "CLEAN" | "REJECTED";
   scanMessage: string | null;
   uploadedAt: string;
-};
-
-const DOC_LABELS: Record<DocTypeValue, string> = {
-  PROOF_OF_ADDRESS: "Proof of address",
-  IDENTIFICATION: "ID / passport",
-  TAX_OR_RUC: "Tax / RUC",
-  SOURCE_OF_FUNDS: "Source of funds",
-  INCOME_CERTIFICATION: "Income certification",
 };
 
 const DOC_TYPES: DocTypeValue[] = [
@@ -73,9 +66,10 @@ export default function BeneficiaryDocumentsUploader({
   showIncomeCert?: boolean;
   canDelete?: boolean;
 }) {
+  const { p, locale } = usePayoutCopy();
   const [docs, setDocs] = useState<DocumentView[]>(initial);
   const [busyType, setBusyType] = useState<DocTypeValue | null>(null);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<PayoutCopyKey | null>(null);
   const inputRefs = useRef<Partial<Record<DocTypeValue, HTMLInputElement | null>>>({});
 
   // Refresh the list whenever `initial` changes (admin opens a different drawer).
@@ -90,11 +84,11 @@ export default function BeneficiaryDocumentsUploader({
   async function upload(docType: DocTypeValue, file: File) {
     setErr(null);
     if (!ALLOWED_MIME.includes(file.type)) {
-      setErr(`File type not allowed: ${file.type || "unknown"}. Use PDF, JPG, PNG, or WebP.`);
+      setErr("errorFileType");
       return;
     }
     if (file.size > MAX_BYTES) {
-      setErr(`File exceeds ${MAX_BYTES / 1024 / 1024}MB limit.`);
+      setErr("errorFileSize");
       return;
     }
     setBusyType(docType);
@@ -143,8 +137,8 @@ export default function BeneficiaryDocumentsUploader({
       if (!confirmJson.ok) throw new Error(confirmJson.error || "Confirm failed");
 
       setDocs((prev) => [confirmJson.data as DocumentView, ...prev]);
-    } catch (e: unknown) {
-      setErr(e instanceof Error ? e.message : "Upload failed");
+    } catch {
+      setErr("errorUpload");
     } finally {
       setBusyType(null);
       const ref = inputRefs.current[docType];
@@ -159,21 +153,21 @@ export default function BeneficiaryDocumentsUploader({
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || "Could not open document");
       window.open(json.data.url, "_blank", "noopener,noreferrer");
-    } catch (e: unknown) {
-      setErr(e instanceof Error ? e.message : "Could not open document");
+    } catch {
+      setErr("errorOpen");
     }
   }
 
   async function deleteDoc(doc: DocumentView) {
-    if (!window.confirm(`Delete "${doc.filename}"?`)) return;
+    if (!window.confirm(p("confirmDelete", { filename: doc.filename }))) return;
     setErr(null);
     try {
       const res = await fetch(itemEndpoint(doc.id), { method: "DELETE" });
       const json = await res.json();
       if (!json.ok) throw new Error(json.error || "Delete failed");
       setDocs((prev) => prev.filter((d) => d.id !== doc.id));
-    } catch (e: unknown) {
-      setErr(e instanceof Error ? e.message : "Delete failed");
+    } catch {
+      setErr("errorDelete");
     }
   }
 
@@ -182,12 +176,11 @@ export default function BeneficiaryDocumentsUploader({
   return (
     <div>
       <div style={{ fontSize: 12, color: "#7d7269", marginBottom: 10 }}>
-        Allowed: PDF, JPG, PNG, WebP — up to {MAX_BYTES / 1024 / 1024} MB per file.
-        Files are stored privately and only accessible via short-lived links.
+        {p("filesAllowed", {size: MAX_BYTES / 1024 / 1024})}
       </div>
       {err && (
         <div style={{ background: "#fbe3e1", border: "1px solid #f0c2bd", borderRadius: 6, padding: 8, marginBottom: 10, fontSize: 12, color: "#7a1a1a" }}>
-          {err}
+          {p(err, {size: MAX_BYTES / 1024 / 1024})}
         </div>
       )}
       <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
@@ -197,9 +190,9 @@ export default function BeneficiaryDocumentsUploader({
           return (
             <div key={t} style={{ border: "1px solid #e8e2dd", borderRadius: 8, padding: 10, background: "#fafafa" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-                <div style={{ fontSize: 13, fontWeight: 600 }}>{DOC_LABELS[t]}</div>
+                <div style={{ fontSize: 13, fontWeight: 600 }}>{p(`doc.${t}`)}</div>
                 <label style={{ fontSize: 12, color: "#1f1d1b", cursor: busy ? "wait" : "pointer", border: "1px solid #d6cdc4", padding: "4px 10px", borderRadius: 6, background: "#fff" }}>
-                  {busy ? "Uploading…" : "Upload"}
+                  {busy ? p("uploading") : p("upload")}
                   <input
                     ref={(el) => { inputRefs.current[t] = el; }}
                     type="file"
@@ -214,7 +207,7 @@ export default function BeneficiaryDocumentsUploader({
                 </label>
               </div>
               {items.length === 0 ? (
-                <div style={{ fontSize: 12, color: "#9b8f85", marginTop: 6 }}>No file uploaded.</div>
+                <div style={{ fontSize: 12, color: "#9b8f85", marginTop: 6 }}>{p("noFile")}</div>
               ) : (
                 <ul style={{ listStyle: "none", padding: 0, margin: "8px 0 0 0", display: "flex", flexDirection: "column", gap: 4 }}>
                   {items.map((d) => (
@@ -224,13 +217,13 @@ export default function BeneficiaryDocumentsUploader({
                           {d.filename}
                         </span>
                         <span style={{ color: "#7d7269", fontSize: 11 }}>
-                          {fmtSize(d.sizeBytes)} · {new Date(d.uploadedAt).toLocaleDateString()} · scan: {d.scanStatus.toLowerCase()}
+                          {fmtSize(d.sizeBytes)} · {new Date(d.uploadedAt).toLocaleDateString(locale)} · {p("scan")}: {p(`scan.${d.scanStatus}`)}
                         </span>
                       </div>
                       <div style={{ display: "flex", gap: 4 }}>
-                        <button onClick={() => openDoc(d)} style={btn}>View</button>
+                        <button onClick={() => openDoc(d)} style={btn}>{p("view")}</button>
                         {canDelete && (
-                          <button onClick={() => deleteDoc(d)} style={{ ...btn, color: "#a01a1a" }}>Delete</button>
+                          <button onClick={() => deleteDoc(d)} style={{ ...btn, color: "#a01a1a" }}>{p("delete")}</button>
                         )}
                       </div>
                     </li>
@@ -245,7 +238,7 @@ export default function BeneficiaryDocumentsUploader({
         onClick={reload}
         style={{ marginTop: 10, fontSize: 11, color: "#7d7269", background: "transparent", border: 0, cursor: "pointer", textDecoration: "underline" }}
       >
-        Refresh
+        {p("refresh")}
       </button>
     </div>
   );

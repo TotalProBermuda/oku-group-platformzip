@@ -22,6 +22,6 @@ export async function POST(req: Request) {
     } catch { /* Explicit failure shown below; never log account/subscription data. */ }
     await prisma.auditLog.create({ data: { actorId: userId, action: "notifications.push.test_result", metadata: { accepted, emailAccepted, requestId: audit.id } } });
     const pushMessage = accepted ? "Push service accepted your test. Check this device’s notifications; acceptance does not confirm display." : "No device accepted the test. Check browser permission and re-enable this device.";
-    return NextResponse.json({ message: `${pushMessage} Email backup: ${emailAccepted ? "accepted by provider" : "unavailable or rejected"}.` }, { headers: { "Cache-Control": "no-store" } });
+    return NextResponse.json({ accepted, emailAccepted, message: `${pushMessage} Email backup: ${emailAccepted ? "accepted by provider" : "unavailable or rejected"}.` }, { headers: { "Cache-Control": "no-store" } });
   } catch { return NextResponse.json({ error: "Test unavailable or hourly limit reached." }, { status: 400 }); }
 }

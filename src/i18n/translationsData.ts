@@ -21,6 +21,7 @@ import enEmails from "./translations/en/emails.json";
 import enCheckin from "./translations/en/checkin.json";
 import enHost from "./translations/en/host.json";
 import enPrivacy from "./translations/en/privacy.json";
+import enPayouts from "./translations/en/payouts.json";
 
 import esCommon from "./translations/es/common.json";
 import esNavigation from "./translations/es/navigation.json";
@@ -43,6 +44,7 @@ import esEmails from "./translations/es/emails.json";
 import esCheckin from "./translations/es/checkin.json";
 import esHost from "./translations/es/host.json";
 import esPrivacy from "./translations/es/privacy.json";
+import esPayouts from "./translations/es/payouts.json";
 
 import ptCommon from "./translations/pt/common.json";
 import ptNavigation from "./translations/pt/navigation.json";
@@ -65,6 +67,7 @@ import ptEmails from "./translations/pt/emails.json";
 import ptCheckin from "./translations/pt/checkin.json";
 import ptHost from "./translations/pt/host.json";
 import ptPrivacy from "./translations/pt/privacy.json";
+import ptPayouts from "./translations/pt/payouts.json";
 
 export interface AdminLaunchReadinessTranslations {
   navLabel: string;
@@ -165,6 +168,7 @@ export type Translations = {
   checkin: WidenTranslation<typeof enCheckin>;
   host: Record<string, unknown>;
   privacy: Record<string, string>;
+  payouts: typeof enPayouts;
 };
 
 export const translations: Record<Locale, Translations> = {
@@ -190,6 +194,7 @@ export const translations: Record<Locale, Translations> = {
     checkin: enCheckin,
     host: enHost as Record<string, unknown>,
     privacy: enPrivacy,
+    payouts: enPayouts,
   },
   es: {
     common: esCommon,
@@ -213,6 +218,7 @@ export const translations: Record<Locale, Translations> = {
     checkin: esCheckin,
     host: esHost as Record<string, unknown>,
     privacy: { ...enPrivacy, ...esPrivacy },
+    payouts: esPayouts,
   },
   pt: {
     common: ptCommon,
@@ -236,6 +242,7 @@ export const translations: Record<Locale, Translations> = {
     checkin: ptCheckin,
     host: ptHost as Record<string, unknown>,
     privacy: { ...enPrivacy, ...ptPrivacy },
+    payouts: ptPayouts,
   },
 };
 
