@@ -1,3 +1,7 @@
 {
-  "extends": ["next/core-web-vitals", "next/typescript"]
+  "extends": ["next/core-web-vitals", "next/typescript"],
+  "overrides": [{
+    "files": ["src/app/my/beneficiary/**/*.tsx", "src/components/account/Beneficiary*.tsx", "src/components/account/PushNotificationSetup.tsx"],
+    "rules": {"no-restricted-syntax": ["error", {"selector":"JSXText[value=/[A-Za-z]/]", "message":"User-facing payout copy must use shared EN/ES/PT translation keys."}]}
+  }]
 }

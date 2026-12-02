@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { usePayoutCopy, type PayoutCopyKey } from "@/i18n/usePayoutCopy";
 import type {
   BeneficiaryProfileView,
   BankAccountTypeValue,
@@ -20,6 +21,7 @@ export default function BeneficiarySelfServiceForm({
   initial: BeneficiaryProfileView | null;
   initialDocuments: DocumentView[];
 }) {
+  const { p } = usePayoutCopy();
   const [profile, setProfile] = useState<BeneficiaryProfileView | null>(initial);
   const [form, setForm] = useState({
     bankName: initial?.bank.bankName ?? "",
@@ -31,7 +33,7 @@ export default function BeneficiarySelfServiceForm({
     statusEmailOptOut: initial?.preferences.statusEmailOptOut ?? false,
   });
   const [busy, setBusy] = useState(false);
-  const [err, setErr] = useState<string | null>(null);
+  const [err, setErr] = useState<PayoutCopyKey | null>(null);
   const [ok, setOk] = useState(false);
   const [payoutAuthorization, setPayoutAuthorization] = useState(false);
   const [accountNumber, setAccountNumber] = useState("");
@@ -49,19 +51,19 @@ export default function BeneficiarySelfServiceForm({
       body: JSON.stringify(body),
     });
     const json = await res.json();
-    if (!json.ok) throw new Error(json.error || "Failed");
+    if (!json.ok) throw new Error("errorSave");
     setProfile(json.data);
   }
 
   async function saveBankInfo() {
     if (!payoutAuthorization) {
-      setErr("Confirm authorization before saving bank details.");
+      setErr("errorConsent");
       return;
     }
     setBusy(true); setErr(null); setOk(false);
     try {
-      if (!profile?.bank.hasAccountNumber && !accountNumber.trim()) throw new Error("Enter your bank account number.");
-      if (accountNumber && accountNumber.trim() !== confirmation.trim()) throw new Error("Account numbers do not match.");
+      if (!profile?.bank.hasAccountNumber && !accountNumber.trim()) throw new Error("errorAccount");
+      if (accountNumber && accountNumber.trim() !== confirmation.trim()) throw new Error("errorMismatch");
       await patch({
         ...(accountNumber ? { banescoAccountNumber: accountNumber.trim() } : {}),
         bankName: form.bankName || null,
@@ -77,7 +79,7 @@ export default function BeneficiarySelfServiceForm({
       setAccountNumber(""); setConfirmation("");
       setOk(true);
     } catch (error: unknown) {
-      setErr(error instanceof Error ? error.message : "Failed to save bank details.");
+      setErr(error instanceof Error && ["errorAccount", "errorMismatch", "errorSave"].includes(error.message) ? error.message as PayoutCopyKey : "errorSave");
     } finally {
       setBusy(false);
     }
@@ -107,37 +109,36 @@ export default function BeneficiarySelfServiceForm({
       </div>
 
       <div style={{ background: "#f8f4ef", border: "1px solid #e8e2dd", borderRadius: 8, padding: 12, marginBottom: 20, fontSize: 13, color: "#5a4f47", lineHeight: 1.55 }}>
-        Your payout information is protected, your bank details are masked, and
-        finance review is required before payment.
+        {p("protected")}
       </div>
 
-      <Field label={`Account number${last4 ? ` (saved: •••• ${last4}; leave blank to retain)` : ""}`}>
-        <input aria-label="Account number" autoComplete="off" type="password" value={accountNumber} onChange={e => setAccountNumber(e.target.value)} style={inp} />
+      <Field label={`${p("accountNumber")}${last4 ? ` ${p("savedAccount", {last4})}` : ""}`}>
+        <input aria-label={p("accountNumber")} autoComplete="off" type="password" value={accountNumber} onChange={e => setAccountNumber(e.target.value)} style={inp} />
       </Field>
-      <Field label="Confirm new account number">
-        <input aria-label="Confirm new account number" autoComplete="off" type="password" value={confirmation} onChange={e => setConfirmation(e.target.value)} style={inp} />
+      <Field label={p("confirmAccount")}>
+        <input aria-label={p("confirmAccount")} autoComplete="off" type="password" value={confirmation} onChange={e => setConfirmation(e.target.value)} style={inp} />
       </Field>
-      <Field label="Receiving bank country (two-letter code)">
-        <input aria-label="Receiving bank country" maxLength={2} value={form.bankCountry} onChange={e => set("bankCountry", e.target.value.toUpperCase())} style={inp} />
+      <Field label={p("country")}>
+        <input aria-label={p("country")} maxLength={2} value={form.bankCountry} onChange={e => set("bankCountry", e.target.value.toUpperCase())} style={inp} />
       </Field>
 
-      <Field label="Bank name">
+      <Field label={p("bankName")}>
         <input value={form.bankName} onChange={e => set("bankName", e.target.value)} style={inp} />
       </Field>
-      <Field label="Account holder">
+      <Field label={p("holder")}>
         <input value={form.accountHolderName} onChange={e => set("accountHolderName", e.target.value)} style={inp} />
       </Field>
-      <Field label="Account type">
+      <Field label={p("accountType")}>
         <select value={form.accountType} onChange={e => set("accountType", e.target.value as BankAccountTypeValue | "")} style={inp}>
           <option value="">—</option>
-          <option value="CHECKING">Checking</option>
-          <option value="SAVINGS">Savings</option>
+          <option value="CHECKING">{p("checking")}</option>
+          <option value="SAVINGS">{p("savings")}</option>
         </select>
       </Field>
-      <Field label="Currency">
+      <Field label={p("currency")}>
         <input value="USD" readOnly style={inp} />
       </Field>
-      <Field label="SWIFT/BIC (optional)">
+      <Field label={p("swift")}>
         <input value={form.swiftBic} onChange={e => set("swiftBic", e.target.value)} style={inp} />
       </Field>
 
@@ -145,7 +146,7 @@ export default function BeneficiarySelfServiceForm({
         <label style={{ display: "flex", alignItems: "flex-start", gap: 10, cursor: "pointer" }}>
           <input type="checkbox" checked={payoutAuthorization} onChange={e => setPayoutAuthorization(e.target.checked)} style={{ marginTop: 3 }} />
           <span style={{ fontSize: 13, color: "#3a332e", lineHeight: 1.5 }}>
-            I confirm I am authorized to provide these details and authorize OKÜ to securely store and use them to administer commission payouts. This is not authorization to pay; Finance review is required first.
+            {p("consent")}
           </span>
         </label>
       </div>
@@ -159,11 +160,9 @@ export default function BeneficiarySelfServiceForm({
             style={{ marginTop: 3 }}
           />
           <span style={{ fontSize: 13, color: "#3a332e", lineHeight: 1.5 }}>
-            <b>Email me about status changes</b>
+            <b>{p("emailPreference")}</b>
             <div style={{ fontSize: 12, color: "#7d7269", marginTop: 2 }}>
-              We&apos;ll let you know when OKÜ approves your profile or when Banesco confirms your
-              account. You&apos;ll always be emailed if your profile is placed on hold or rejected,
-              even with this turned off.
+              {p("emailExplanation")}
             </div>
           </span>
         </label>
@@ -171,20 +170,20 @@ export default function BeneficiarySelfServiceForm({
 
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 20, gap: 16 }}>
         <div style={{ fontSize: 12, color: "#7d7269", lineHeight: 1.45 }}>
-          All bank details save together. Standard bank transfer only; Finance confirms destination support and payment timing before release.
+          {p("saveExplanation")}
           {" "}
           <span style={{ color: ok ? "#0e6b3b" : "#a01a1a", fontWeight: 600 }}>
-            {ok && "Saved."} {err}
+            {ok && p("saved")} {err && p(err)}
           </span>
         </div>
         <button onClick={saveBankInfo} disabled={busy} style={{ padding: "10px 20px", border: 0, borderRadius: 6, background: "#1f1d1b", color: "#fff", fontWeight: 600, whiteSpace: "nowrap" }}>
-          {busy ? "Saving…" : "Save bank info"}
+          {busy ? p("saving") : p("save")}
         </button>
       </div>
 
       <div style={{ marginTop: 28, paddingTop: 20, borderTop: "1px solid #ece5dc" }}>
         <h2 style={{ fontSize: 14, textTransform: "uppercase", letterSpacing: "0.07em", color: "#5a4f47", marginBottom: 10 }}>
-          Supporting documents
+          {p("documents")}
         </h2>
         <BeneficiaryDocumentsUploader
           listEndpoint="/api/v1/me/beneficiary/documents"

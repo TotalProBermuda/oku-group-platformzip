@@ -1,4 +1,6 @@
+"use client";
 import StatusChip from "@/components/ui/StatusChip";
+import { usePayoutCopy } from "@/i18n/usePayoutCopy";
 
 export type BeneficiaryStatusValue =
   | "MISSING_INFO"
@@ -26,8 +28,9 @@ export function BeneficiaryStatusPill({
   status: BeneficiaryStatusValue;
   size?: "xs" | "sm" | "md";
 }) {
+  const { p } = usePayoutCopy();
   const m = MAP[status] ?? { variant: "gray", label: status };
-  return <StatusChip status={m.variant} label={m.label} size={size} />;
+  return <StatusChip status={m.variant} label={p(`status.${status}`)} size={size} />;
 }
 
 export default BeneficiaryStatusPill;
