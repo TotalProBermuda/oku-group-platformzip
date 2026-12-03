@@ -15,8 +15,10 @@ import { gatePublicPostAsync } from "@/server/rateLimit";
 import { calculateTicketUnitPrice } from "@/server/commerce/ticketPricing";
 import { priceCheckoutCharges } from "@/server/commerce/checkoutFinance";
 import { checkoutEmailsMatch } from "@/lib/checkoutContact";
+import { sessionSalesAllowed } from "@/server/events/sessionSalesPolicy";
 
 const Body = z.object({
+  eventSalesCode: z.string().max(80).optional(),
   sessionId: z.string(),
   expectedTotalCents: z.number().int().nonnegative().optional(),
   items: z.array(z.object({
@@ -51,6 +53,10 @@ export async function POST(req: Request) {
     const gate = await gatePublicPostAsync(req, rawBody, "checkout-intent", { limit: 8, windowMs: 10 * 60_000, requireDistributed: true });
     if (!gate.ok) return gate.response;
     const body = Body.parse(rawBody);
+    const salesMember = body.eventSalesCode ? await prisma.eventSalesMember.findUnique({where:{code:body.eventSalesCode},include:{team:true}}) : null;
+    const seller = salesMember ? await prisma.user.findUnique({where:{id:salesMember.userId},select:{status:true}}) : null;
+    const manager = salesMember ? await prisma.user.findUnique({where:{id:salesMember.team.managerUserId},select:{status:true}}) : null;
+    if (body.eventSalesCode && (!sessionSalesAllowed(salesMember, body.sessionId)||seller?.status!=="ACTIVE"||manager?.status!=="ACTIVE")) return NextResponse.json({ok:false,error:"EVENT_SALES_SCOPE_MISMATCH"},{status:409});
     const auth = await getOptionalSession();
     if (!auth && !body.guest) return NextResponse.json({ ok: false, error: "Guest contact details are required." }, { status: 400 });
     const account = auth ? await prisma.user.findUnique({ where: { id: auth.userId }, select: { email: true } }) : null;
@@ -110,7 +116,7 @@ export async function POST(req: Request) {
     let referralAssignmentId: string | undefined;
     let resolvedAttributionSource: string = body.attributionSource ?? "DIRECT";
 
-    if (body.eventReferrerCode) {
+    if (body.eventReferrerCode && !salesMember) {
     const referrerAssignment = await getEventReferrerByCode(body.eventReferrerCode);
     if (
       referrerAssignment &&
@@ -128,7 +134,7 @@ export async function POST(req: Request) {
   // ledgers keep working and the new assignment-driven UX can read the
   // canonical id. Scope-mismatched links are silently ignored — the order
   // still flows, attribution simply stays DIRECT/legacy.
-    if (body.referralCode) {
+    if (body.referralCode && !salesMember) {
     const resolved = await resolveActorFromCode(body.referralCode.toUpperCase());
     if (resolved?.assignment && resolved.assignment.isActive) {
       const a = resolved.assignment;
@@ -147,7 +153,7 @@ export async function POST(req: Request) {
 
   // Determine influencer attribution from series host or commercial owner
     const attributedInfluencerId =
-    series.commercialOwnerInfluencerId ?? series.influencerId ?? undefined;
+    salesMember ? undefined : series.commercialOwnerInfluencerId ?? series.influencerId ?? undefined;
 
   // If attributed to an event referrer, also set influencer source
     if (eventReferrerAssignmentId && attributedInfluencerId) {
@@ -162,6 +168,7 @@ export async function POST(req: Request) {
 
     const order = await tx.order.create({
     data: {
+      eventSalesMemberId: salesMember?.id,
       userId,
       seriesId: series.id,
       sessionId: session.id,

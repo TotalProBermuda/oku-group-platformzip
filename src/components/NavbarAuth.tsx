@@ -7,6 +7,7 @@ import type { Locale } from "@/types/i18n";
 import { localePath } from "@/i18n/utils";
 import { dashboardNavigationForUser } from "@/lib/dashboardNavigation";
 import { rolesCanReachPath } from "@/lib/routePolicy";
+import { useTranslation } from "@/i18n/useTranslation";
 
 interface Props {
   session: NavSession;
@@ -33,6 +34,7 @@ function getRoleLabel(roles: string[]): string {
 }
 
 export default function NavbarAuth({ session, locale = "en", signInLabel = "Sign In", signOutLabel = "Sign Out" }: Props) {
+  const {t: translate}=useTranslation();
   const [acctOpen, setAcctOpen] = useState(false);
 
   const roles: string[] = session?.user?.roles ?? [];
@@ -118,6 +120,8 @@ export default function NavbarAuth({ session, locale = "en", signInLabel = "Sign
                       <Link href="/my/membership" onClick={() => setAcctOpen(false)} style={{ display: "block", padding: "10px 16px", fontSize: 13, color: "var(--color-text)", textDecoration: "none" }}>◇ My Membership</Link>
                       <Link href="/my/tickets"    onClick={() => setAcctOpen(false)} style={{ display: "block", padding: "10px 16px", fontSize: 13, color: "var(--color-text)", textDecoration: "none" }}>🎟 My Tickets</Link>
                       <Link href="/my/orders"     onClick={() => setAcctOpen(false)} style={{ display: "block", padding: "10px 16px", fontSize: 13, color: "var(--color-text)", textDecoration: "none" }}>📦 My Orders</Link>
+                      <Link href="/my/event-sales" onClick={()=>setAcctOpen(false)} style={{display:"block",padding:"10px 16px",fontSize:13}}>{translate("eventSales","title")}</Link>
+                      {roles.includes("SUPERADMIN")&&<Link href="/admin/event-sales" onClick={()=>setAcctOpen(false)} style={{display:"block",padding:"10px 16px",fontSize:13}}>{translate("eventSales","adminTeams")}</Link>}
                     </>
                   )}
 
