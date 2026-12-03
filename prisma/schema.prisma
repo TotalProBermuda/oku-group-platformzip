@@ -1517,6 +1517,7 @@ model ExperienceAddon {
 }
 
 model Order {
+  eventSalesMemberId String?
   id        String      @id @default(cuid())
   entitlementSnapshot Json?
   checkoutLocale String?
@@ -1587,6 +1588,37 @@ model Order {
   @@index([status, createdAt])
   @@index([channel])
   @@index([orderType])
+  @@index([eventSalesMemberId, status])
+}
+
+// A deliberately non-remunerated, single-session sales network. This does not
+// grant host, guest-list, banking or general partner privileges.
+model EventSalesTeam {
+  id String @id @default(cuid())
+  entityId String
+  sessionId String
+  managerUserId String
+  active Boolean @default(true)
+  createdByUserId String
+  createdAt DateTime @default(now())
+  members EventSalesMember[]
+  @@unique([entityId, sessionId])
+  @@index([managerUserId, active])
+}
+
+model EventSalesMember {
+  id String @id @default(cuid())
+  teamId String
+  userId String
+  displayName String
+  email String
+  code String @unique
+  active Boolean @default(true)
+  invitedAt DateTime?
+  createdAt DateTime @default(now())
+  team EventSalesTeam @relation(fields: [teamId], references: [id], onDelete: Restrict)
+  @@unique([teamId, userId])
+  @@index([userId, active])
 }
 
 model OrderLineItem {

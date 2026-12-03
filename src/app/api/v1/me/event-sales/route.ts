@@ -1,0 +1,7 @@
+import { NextRequest,NextResponse } from "next/server";
+import { z } from "zod/v3";
+import { requireSession } from "@/server/auth/session";
+import { inviteSalesMember,listSalesWorkspace,pauseSalesMember } from "@/server/events/sessionSalesService";
+const input=z.object({teamId:z.string().min(1),name:z.string().trim().min(1).max(120),email:z.string().trim().email().max(254),locale:z.enum(["en","es","pt"]).default("en")});
+export async function GET(){try{const auth=await requireSession();return NextResponse.json({teams:await listSalesWorkspace(auth.userId)});}catch(e){return NextResponse.json({error:"EVENT_SALES_UNAVAILABLE"},{status:(e as {status?:number}).status??500});}}
+export async function POST(req:NextRequest){try{const auth=await requireSession();const raw=await req.json();if(raw.action==="pause"){const parsed=z.object({teamId:z.string().min(1),memberId:z.string().min(1)}).safeParse(raw);if(!parsed.success)return NextResponse.json({error:"INVALID_INPUT"},{status:400});return NextResponse.json(await pauseSalesMember(parsed.data.teamId,parsed.data.memberId,auth.userId));}const body=input.safeParse(raw);if(!body.success)return NextResponse.json({error:"INVALID_INPUT"},{status:400});return NextResponse.json(await inviteSalesMember({...body.data,userId:auth.userId}));}catch(e){return NextResponse.json({error:"EVENT_SALES_UNAVAILABLE"},{status:(e as {status?:number}).status??500});}}

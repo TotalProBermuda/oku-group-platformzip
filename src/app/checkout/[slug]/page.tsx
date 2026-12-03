@@ -299,10 +299,10 @@ export default function CheckoutPage() {
       const intentResponse = await fetch("/api/v1/checkout/intent", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ sessionId: quote.sessionId, expectedTotalCents: quote.totalCents, items: checkoutItems, guest: { ...guest, phone: guest.phone.trim() || undefined, locale } }),
+        body: JSON.stringify({ sessionId: quote.sessionId, eventSalesCode: new URLSearchParams(window.location.search).get("eventSalesCode") || undefined, expectedTotalCents: quote.totalCents, items: checkoutItems, guest: { ...guest, phone: guest.phone.trim() || undefined, locale } }),
       });
       const intentData = await intentResponse.json();
-      if (!intentResponse.ok) throw new Error("PAYMENT_SETUP_FAILED");
+      if (!intentResponse.ok) throw new Error(intentData.error==="EVENT_SALES_SCOPE_MISMATCH" ? "EVENT_SALES_SCOPE_MISMATCH" : "PAYMENT_SETUP_FAILED");
       const nextIntentId = intentData.data.intentId as string;
       setConfirmationEmail(intentData.data.confirmationEmail ?? guest.email.trim());
       const contextResponse = await fetch("/api/v1/checkout/cybersource/capture-context", {
@@ -315,8 +315,8 @@ export default function CheckoutPage() {
       setFlexConfig(contextData.data);
       setIntentId(nextIntentId);
       setGuestCheckoutToken(intentData.data.guestCheckoutToken);
-    } catch {
-      setError(t("common", "checkoutErrorPaymentSetup"));
+    } catch (error) {
+      setError(error instanceof Error && error.message==="EVENT_SALES_SCOPE_MISMATCH" ? t("eventSales","scopeError") : t("common", "checkoutErrorPaymentSetup"));
     }
     setPaying(false);
   }

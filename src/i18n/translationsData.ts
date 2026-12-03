@@ -22,6 +22,9 @@ import enCheckin from "./translations/en/checkin.json";
 import enHost from "./translations/en/host.json";
 import enPrivacy from "./translations/en/privacy.json";
 import enPayouts from "./translations/en/payouts.json";
+import enEventSales from "./translations/en/eventSales.json";
+import esEventSales from "./translations/es/eventSales.json";
+import ptEventSales from "./translations/pt/eventSales.json";
 
 import esCommon from "./translations/es/common.json";
 import esNavigation from "./translations/es/navigation.json";
@@ -169,6 +172,7 @@ export type Translations = {
   host: Record<string, unknown>;
   privacy: Record<string, string>;
   payouts: typeof enPayouts;
+  eventSales: typeof enEventSales;
 };
 
 export const translations: Record<Locale, Translations> = {
@@ -195,6 +199,7 @@ export const translations: Record<Locale, Translations> = {
     host: enHost as Record<string, unknown>,
     privacy: enPrivacy,
     payouts: enPayouts,
+    eventSales: enEventSales,
   },
   es: {
     common: esCommon,
@@ -219,6 +224,7 @@ export const translations: Record<Locale, Translations> = {
     host: esHost as Record<string, unknown>,
     privacy: { ...enPrivacy, ...esPrivacy },
     payouts: esPayouts,
+    eventSales: esEventSales,
   },
   pt: {
     common: ptCommon,
@@ -243,6 +249,7 @@ export const translations: Record<Locale, Translations> = {
     host: ptHost as Record<string, unknown>,
     privacy: { ...enPrivacy, ...ptPrivacy },
     payouts: ptPayouts,
+    eventSales: ptEventSales,
   },
 };
 

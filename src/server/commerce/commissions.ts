@@ -40,6 +40,8 @@ export async function createCommissionIfAttributed(orderId: string) {
     },
   });
   if (!order) throw new Error("Order not found");
+  // Session-only sales programmes are attribution/reporting, never earnings.
+  if (order.eventSalesMemberId) return null;
 
   const referrer = order.attributedEventReferrerAssignment;
   const isPartnerAnchored = !!referrer?.parentPartnerId;
