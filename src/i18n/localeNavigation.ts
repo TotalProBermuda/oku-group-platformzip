@@ -8,3 +8,9 @@ export function localizedPathWithState(pathname: string, locale: Locale, search 
     : pathname;
   return `${nextPath}${search}${hash}`;
 }
+
+/** The first-visit chooser must preserve the same checkout context as the header. */
+export function firstVisitLocalePath(pathname: string, locale: Locale, search = "", hash = "") {
+  const stripped = pathname.replace(/^\/(en|es|pt)(\/|$)/, "/");
+  return localizedPathWithState(`/${locale}${stripped === "/" ? "" : stripped}`, locale, search, hash);
+}
