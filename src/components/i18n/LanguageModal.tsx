@@ -6,6 +6,7 @@ import type { Locale } from "@/types/i18n";
 import { LOCALE_COOKIE_KEY, LOCALE_STORAGE_KEY } from "@/i18n/config";
 import { persistLocale } from "./LocaleProvider";
 import Brandmark from "@/components/Brandmark";
+import { firstVisitLocalePath } from "@/i18n/localeNavigation";
 
 const LANGUAGES: { code: Locale; label: string; native: string; sub: string }[] = [
   { code: "en", label: "English",   native: "English",   sub: "Continue in English" },
@@ -37,9 +38,7 @@ export default function LanguageModal() {
     sessionStorage.setItem("oku_session_locale", code);
     persistLocale(code);
     setVisible(false);
-    const path = window.location.pathname;
-    const stripped = path.replace(/^\/(en|es|pt)(\/|$)/, "/");
-    router.push(`/${code}${stripped === "/" ? "" : stripped}`);
+    router.push(firstVisitLocalePath(window.location.pathname, code, window.location.search, window.location.hash));
   }
 
   return (
